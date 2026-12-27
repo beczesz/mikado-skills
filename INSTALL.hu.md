@@ -1,6 +1,9 @@
 # Telepítés
 
-A skill a te gépeden fut. A megnyitott Archicad-projektet csak olvassa, nem módosítja.
+Két skill van itt:
+
+- **mikado-model-check**: a megnyitott Archicad-projektet nézi át. Csak olvassa, nem módosítja. Az 1–3. pont erről szól.
+- **mikado-memoriu**: román nyelvű memoriut ír a tervlapokból. Ehhez nem kell Archicad, lásd a 4. pontot.
 
 ## 1. Ami kell hozzá
 
@@ -31,6 +34,20 @@ A skill a te gépeden fut. A megnyitott Archicad-projektet csak olvassa, nem mó
 3. Írd be a Claude Code-ban: `/mikado-model-check`, vagy csak ennyit: „Nézd át a tervet.”
 
 A jelentés a te gépeden készül el, magyarul. A lista eltéréseket mutat, nem mondja ki, hogy a terv megfelel.
+
+## 4. Memoriu írása (mikado-memoriu)
+
+Csak Claude Code kell hozzá, Archicad, Tapir és Python nem.
+
+**Telepítés:** nyiss egy helyi munkamenetet a Claude Code-ban, és írd be ezt:
+
+> Telepítsd a https://github.com/beczesz/mikado-skills repóból a mikado-memoriu skillt a saját skillmappámba (~/.claude/skills).
+
+Kézzel ugyanúgy megy, mint a 2. pontban, csak a `skills/mikado-memoriu` mappát másold.
+
+**Használat:** add meg a tervcsomag PDF-jét és a meglévő iratokat (certificat de urbanism, extras CF, szakvélemények), majd írd be: `/mikado-memoriu`, vagy ennyit: „Írj memoriut ehhez a tervhez.”
+
+Egy szerkeszthető román szöveget és egy külön kérdéslistát kapsz. Ami hiányzik, ott `[DE COMPLETAT]` áll, ami ellentmondásos, ott `[DE VERIFICAT]`. Beadás előtt az építésznek át kell néznie, és a jogszabályok hatályát ellenőrizni kell.
 
 ## Jó tudni
 
