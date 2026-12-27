@@ -7,7 +7,7 @@ description: "Csak olvasó Archicad-ellenőrzés: a megnyitott modell és tervcs
 
 Checks the project that is open in Archicad and writes a report in Hungarian. It lists deviations. It never says that a design complies.
 
-In your first line say which version runs: `mikado-model-check v0.5.0`.
+In your first line say which version runs: `mikado-model-check v0.6.0`.
 
 ## Fixed limits
 
@@ -31,7 +31,17 @@ python3 -B "${CLAUDE_SKILL_DIR}/model_check.py" run --out ~/Documents/archicad-c
    - A second open Archicad answers on another port: add `--port <number>`. The default is 19723.
    - Error 4001 or „not reachable": Archicad is busy or a dialog is open. Wait a few seconds, try once more, then ask.
 3. Read `report.md` and `findings.json`. **Before you call something a defect**, look at one flagged element by a second route (another property, the plan, a picture). This is required when a rule flags every element.
-4. Check the sheet PDFs, if they are exported: `python3 -B "${CLAUDE_SKILL_DIR}/sheet_text_check.py" <folder with PDFs> --out <same output folder>`. It lists where the address, cadastral number, phase, project title or absolute level differs from sheet to sheet. It needs `pdftotext` (poppler).
+4. Check the sheet PDFs, if they are exported: `python3 -B "${CLAUDE_SKILL_DIR}/sheet_text_check.py" <folder with PDFs> --out <same output folder>`. It needs poppler (`pdftotext`, `pdftoppm`). It lists:
+   - address, cadastral number, phase, project title or absolute level that differs from sheet to sheet
+   - gaps in the sheet numbers, blank sheets, placeholders such as `<Undefined>`
+   - scales that are not in the law's list, and scales on tables and photos
+   - door and window codes that are on a plan but not in a table, or the reverse, and sizes that differ
+   - the highest level on facades, sections and roof plan, when they differ
+   - „cm" written after a value in metres
+   - with `--borderou <PDF>`: the drawing list against the sheets
+   - with `--other <PDF folder of an earlier project>`: drawings copied from that project. A copied detail is normal in the office, a copied plan is a mistake. Look at each one.
+
+   It compares text only. It cannot say which value is right.
 5. Read [sheet-method.md](sheet-method.md) and compare the drawing set with it: order, survey and proposal pairs, finished drawings without a sheet. Go through the sheets with [drawing-components.md](drawing-components.md), and the location and site plans with [site-plan-law.md](site-plan-law.md): say for each missing item if it is mandatory or only recommended. Where the documents are: [folder-template.md](folder-template.md). Follow the same method for a new sheet or drawing, with [section-style.md](section-style.md) for sections, [section-details.md](section-details.md) for the drawn build-ups and windows, and [archicad-api-notes.md](archicad-api-notes.md) for the safe order and the known traps. That is a separate, writing task (limit 1).
 6. Look at what the program cannot see: is an empty sheet needed at all, are dimensions and labels complete, does each section show the right storey, does the stair arrive where it should, is there daylight and ventilation. Report these as your own observation, not as a program result.
 7. Before a permit submission, open every source in `limits.json` again and update `checked_on`. The model may be right while the limit is out of date.

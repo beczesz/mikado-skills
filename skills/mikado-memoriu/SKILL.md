@@ -7,7 +7,7 @@ description: "Román nyelvű memoriu de arhitectură írása vagy frissítése a
 
 Román nyelvű építészeti memoriut ír a tervlapokból és a projektadatokból. Tervezetet készít: a tartalmáért az építész és a szakági tervezők felelnek.
 
-Állapot: v0.2.0. Egy projekten készült, és összevetettük az iroda négy memoriujával (három koncepció vagy engedély szintű, egy futó, 2026). Az építész még nem nézte át.
+Állapot: v0.3.0. Egy projekten készült, és összevetettük az iroda négy memoriujával (2026) és hat archív memoriuval (2019-2023). Az építész még nem nézte át.
 
 ## Alapszabályok
 
@@ -56,6 +56,8 @@ A memoriunak két formája van, a fázis dönti el, melyik kell:
 | Záradék | költségbecslésre való, engedélyhez és kivitelezéshez nem használható | nincs ilyen mondat |
 
 Ha a lapok fázisa és a kért fázis eltér, kérdezz rá.
+
+Új háznál, homlokzat-felújításnál és műemléknél más a szerkezet: [variants.md](variants.md). Borító, borderou, tema és átadási jegyzőkönyv: [written-pieces.md](written-pieces.md).
 
 | 1.4.2 pont | Fejezet a memoriuban |
 |---|---|
@@ -106,7 +108,7 @@ A végén hely, dátum és aláírás, üresen.
 - **1.5**: a bontás, átalakítás és bővítés tételesen. Minden tételhez legyen tervlap.
 - **2.2**: bilanț teritorial táblázat, épületenként és összesen, meglévő és javasolt oszloppal: suprafața terenului, Sc, Sd, Su, POT, CUT, regim de înălțime, H cornișă, H coamă, carosabil, pietonal, spații verzi, parcări. Ellenőrizd számolással:
   - az összes Sc és Sd az épületek összege, a bontott épület nélkül
-  - POT = Sc összesen / telek x 100, CUT = Sd összesen / telek
+  - POT = Sc összesen / telek x 100, CUT = Sd összesen / telek. A tető vetülete nem Sc
   - spații verzi = telek - **Sc** - carosabil - pietonal. Az egyik mintában kimaradt a levonásból a beépített terület
   - ha a CF és a felmérés mást ad, mindkettőt írd le, forrással
 - **2.3**: a következményosztály a 6. melléklet és a 370. cikk szerint:
@@ -163,10 +165,14 @@ A végén hely, dátum és aláírás, üresen.
 - [ ] A területek összege egyezik. A galéria és az alacsony tetőtér külön jelölve.
 - [ ] Szintek, magasságok, falvastagságok és padlók egyeznek a lapok között.
 - [ ] A felmérés és a javaslat ugyanazt az épületet mutatja. A bontási terv is.
-- [ ] A projekt címében szereplő minden munkához van tervlap.
+- [ ] A projekt címében szereplő minden épülethez és munkához van tervlap: saját alaprajz, tető és homlokzat. Egy melléképület, amelyet a ház lapjának széle levág, nincs megtervezve.
+- [ ] Nincs üres lap a csomagban, és nincs más projektből átvett rajz. Programmal: `sheet_text_check.py --other <korábbi projekt PDF-mappája>`.
+- [ ] A nyílászárók kódja és mérete ugyanaz az alaprajzon és a táblában. A memoriu csak egyező méretet írjon le.
+- [ ] Az átvett részletrajz rétegei ennek a háznak a rétegei: falvastagság, padlófűtés, helyiségnév, lábazat.
 - [ ] A ±0,00 abszolút szintje, a gerinc és az eresz magassága ugyanaz a memoriuban, a helyszínrajzon, a metszeten és a homlokzaton.
 - [ ] A lépcső fellépőinek száma, a kémény, a hőszigetelés vastagsága ugyanaz a szövegben és a rajzon.
-- [ ] A borderou lapszámai, címei és léptékei egyeznek a lapokkal.
+- [ ] A borderou lapszámai, címei és léptékei egyeznek a lapokkal (`--borderou`).
+- [ ] Az Amplasament a telek címe, nem a megrendelő lakcíme.
 - [ ] A CU minden feltételére van válasz.
 - [ ] A mértékegységek jók.
 - [ ] ș és ț betűk, nem ş és ţ.

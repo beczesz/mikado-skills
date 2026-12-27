@@ -53,12 +53,41 @@ Yellow = demolished, dark red = new, black = kept, pink = insulation. Old room n
 
 Code, view with opening direction, size, structural opening, sill height, count, material, glass, colour, room. Read the column **headers** too: in two sets the opening column was headed „Strength Grade", and undefined values print as `<Undefined>`. Every code on the plans has a row, and every row a place on a plan.
 
+Compare the tables with the plans, code by code. In one running project the entrance door was UP-02 on the plan and UP-01 in the table, so most door sizes no longer matched. Also compare the header with the order of the numbers: „H x L" stood over width x height. Also look for:
+
+- roof windows: on the plan they may carry the code (FA-01), in the table the library name (SKY-005). Then nobody can match them. Compare the number of pieces.
+- existing openings: they have no code on purpose. Say so in a note.
+- codes of a building that has no floor plan of its own.
+
 ## Details
+
+A detail is often taken over from an earlier project. That is fine when the build-up is the same. Before you accept it, compare **with this project**: wall and insulation thickness, floor heating yes or no, room name, plinth finish, ground level, foundation depth.
 
 - **Stair, 1:20:** plan, section, railing view, materials, number of steps, riser, tread, 2h + l. Compare with the N rules.
 - **Plinth, 1:20:** wall, plinth and pavement layers, damp proofing, drain, foundation depth.
 - **Roof window, 1:10 and 1:20:** view, both sections, labelled membranes.
 - **Pergola, terrace roof:** plan, section, part sizes, joints.
+
+## Cross-check between sheets
+
+Go through this list with the finished set. Each point was wrong on at least one real set.
+
+| What | Where it must be equal |
+|---|---|
+| Ridge and eaves level of each building | facades, sections, roof plan |
+| Ceiling level and clear height | floor plan stamp, section |
+| Basement floor | basement plan, section, existing and proposed |
+| Door and window code and size | plan, table |
+| Finish of plinth, wall, roof | facade legend, facade texture, plinth detail, memoriu |
+| Wall thickness and layers | plan, section, detail |
+| Grid axes | all plans, sections, facades: no axis may be missing between two others |
+| Section marks | every section sheet has its mark on every floor plan it cuts |
+| Room number | once per storey |
+| Unit | metres in dimensions and sill heights, „cm" only in layer lists |
+
+**Every building in the project title** needs its own floor plan, roof plan, facades and one section. A plan of the house whose edge cuts through the annex does not count. The same goes for a mezzanine, a rebuilt barn, a covered parking place and a fence.
+
+**The title must not run into the part name** („PROPUNERE" printed over the sheet title), and legend text must stay left of its colour field.
 
 ## Photo and view sheets
 

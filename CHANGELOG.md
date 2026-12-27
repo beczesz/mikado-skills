@@ -2,6 +2,15 @@
 
 This repository has its own version numbers.
 
+## 0.10.0 (2026-12-27)
+
+Second reading of the same projects, plus tables, details, cover sheets, drawing lists and six older memorii. Not reviewed by the architect yet.
+
+- `sheet_text_check.py` (`mikado-model-check` v0.6.0) also compares door and window codes and sizes with the tables, the highest levels, the scales and the units, finds blank sheets, checks the drawing list (`--borderou`) and finds drawings copied from an earlier project (`--other`).
+- `drawing-components.md`: cross-check list between sheets, one drawing set for each building in the title, copied details.
+- `mikado-memoriu` v0.3.0: `written-pieces.md` (cover, drawing list, design brief, handover note) and `variants.md` (new house, facade renovation, protected building, old form).
+- Lesson: the text of a detail that was copied from an earlier project is about 70 to 90 % the same. Below 70 % the hits were only ordinary facades and tables, so the limit is 70 %.
+
 ## 0.9.0 (2026-12-27)
 
 - New skill `mikado-sketch-to-plan` v0.1.0: a scale plan from a hand survey sketch, a check of the written dimensions, and a comparison with the drawn plan. Candidate, tried on the sketches of four projects, not reviewed by the architect yet.
