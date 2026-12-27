@@ -8,11 +8,12 @@ run      both
 Nothing in this file can change the model: every command name must be on the
 exact allowlist below, and all rules work on the snapshot only.
 """
-import argparse, collections, datetime, json, math, os, re, sys, unicodedata, urllib.request
+import argparse, collections, datetime, difflib, json, math, os, re, sys, unicodedata, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAPIR_READ = {"GetProjectInfo", "GetAddOnVersion", "GetStories", "GetElementsByType", "GetDetailsOfElements",
-              "GetClassificationsOfElements", "GetAllProperties", "GetPropertyValuesOfElements", "GetDatabases", "GetCurrentWindowType"}
+              "GetClassificationsOfElements", "GetAllProperties", "GetPropertyValuesOfElements", "GetDatabases", "GetCurrentWindowType",
+              "GetProjectInfoFields", "GetGeoLocation"}
 # API.GetPropertyValuesOfElements is left out on purpose: an empty list crashed Archicad 30.0.0.
 API_READ = {"GetAllClassificationSystems", "GetAllClassificationsInSystem", "GetNavigatorItemTree"}
 TYPES = ["Wall", "Column", "Beam", "Window", "Door", "Object", "Lamp", "Slab", "Roof", "Mesh", "Zone", "Shell",
@@ -21,6 +22,8 @@ WALL_PROPS = {"position": "Position", "structural": "Structural Function", "fire
               "control": "Renovation Status"}
 ZONE_PROPS = {"calculated": "Calculated Area", "measured": "Measured Area"}
 EMPTY = {"", "undefined", "<undefined>", "-"}
+INFO_FIELDS = {"PROJECTNAME": "projekt neve", "PROJECTNUMBER": "projektszám", "SITEFULLADDRESS": "a telek címe", "CLIENT_FULLNAME": "megrendelő"}
+DEFAULT_PLACE = (47.559708, 19.054779)  # Archicad's own start value (Budapest)
 
 
 # ---------------------------------------------------------------- reading
@@ -170,6 +173,26 @@ def read_layouts(ac):
     return out, drawings, views
 
 
+def read_site(ac):
+    """Which project info fields are filled (never their text), and the geographic setting. Missing commands leave None."""
+    out = {"project_info": None, "geo": None}
+    try:
+        rows = ac.tapir("GetProjectInfoFields").get("fields", [])
+        have = {x.get("projectInfoId"): bool((x.get("projectInfoValue") or "").strip()) for x in rows}
+        out["project_info"] = {k: have.get(k, False) for k in INFO_FIELDS} if have else None
+    except ReadError:
+        pass
+    try:
+        g = ac.tapir("GetGeoLocation")
+        place, survey = g["projectLocation"], g.get("surveyPoint") or {}
+        out["geo"] = {"latitude": place["latitude"], "longitude": place["longitude"], "altitude": place["altitude"],
+                      "elevation": ((survey.get("position") or {}).get("elevation") or 0),
+                      "crs": (survey.get("geoReferencingParameters") or {}).get("crsName") or ""}
+    except (ReadError, KeyError):
+        pass
+    return out
+
+
 def collect(ac):
     info = ac.tapir("GetProjectInfo")
     path = info.get("projectLocation") or ""
@@ -207,6 +230,7 @@ def collect(ac):
         for x, v in zip(rows, read_values(ac, [{"elementId": {"guid": x["guid"]}} for x in rows], ids)):
             x["props"] = v
     snap["layouts"], snap["drawings"], snap["views"] = read_layouts(ac)
+    snap.update(read_site(ac))
     return snap
 
 
@@ -253,8 +277,9 @@ def wall_length(d):
 
 
 class Model:
-    def __init__(self, snap, limits, split_y=None, parts=("felmérés", "javaslat")):
-        self.s, self.limits, self.split, self.parts = snap, limits, split_y, parts
+    def __init__(self, snap, limits, split_y=None, parts=("felmérés", "javaslat"), split_x=None):
+        self.s, self.limits, self.parts = snap, limits, parts
+        self.axis, self.split = ("x", split_x) if split_x is not None else ("y", split_y)
         self.ok = [x for x in snap["elements"] if "error" not in x]
         self.floor_names = {s["index"]: s["name"] or str(s["index"]) for s in snap["stories"]}
         self.levels = {s["index"]: s["level"] for s in snap["stories"]}
@@ -262,11 +287,10 @@ class Model:
     def of(self, *t):
         return [x for x in self.ok if x["type"] in t]
 
-    def part(self, y):
-        return "" if self.split is None else self.parts[0] if y < self.split else self.parts[1]
-
     def zone_part(self, z):
-        return self.part(z["details"]["stampPosition"]["y"])
+        if self.split is None:
+            return ""
+        return self.parts[0] if z["details"]["stampPosition"][self.axis] < self.split else self.parts[1]
 
     def zone_name(self, z):
         d = z["details"]
@@ -632,6 +656,72 @@ def r_section_sheet(m):
                "metszetjel (AA, BB, CC) a metszet és a lap nevében", "Csak az alaprajzra rajzolt, metszet nélküli jelet ez nem látja.", severity="ask")
 
 
+REQUIRED = [  # (part of the book, words of the title, what the report says)
+    ("", ("incadrare",), "PLAN DE ÎNCADRARE"), ("existing", ("situatie",), "PLAN DE SITUAȚIE a meglévő állapotról"),
+    ("propunere", ("situatie",), "PLAN DE SITUAȚIE a javasolt állapotról"), ("existing", ("poze", "fotografii", "foto"), "fotólap a meglévő állapotról"),
+    ("releveu", ("plan",), "felmérési alaprajz"), ("releveu", ("fatada", "fatade"), "felmérési homlokzat"), ("releveu", ("sectiune", "sectiuni"), "felmérési metszet"),
+    ("propunere", ("invelitor", "invelitoare", "acoperis", "terasa"), "javasolt tetőfelülnézet"),
+    ("propunere", ("sectiune", "sectiuni"), "javasolt metszet")]
+
+
+@rule("S10", "sheets", "Hiányzó kötelező lap")
+def r_required(m):
+    ls = m.s["layouts"]
+    if not {"releveu", "propunere"} <= {plain(l["subset"]) for l in ls}:
+        return res(0, [], "", status="unverified", why="Nincs RELEVEU és PROPUNERE rész a tervkönyvben.")
+    proposed = lambda l: plain(l["subset"]) == "propunere" or "propunere" in words(l["name"])
+    fits = {"": lambda l: True, "existing": lambda l: not proposed(l), "propunere": proposed, "releveu": lambda l: plain(l["subset"]) == "releveu"}
+    hits = [f"nincs {label}" for part, names, label in REQUIRED if not any(fits[part](l) and words(l["name"]) & set(names) for l in ls)]
+    return res(len(REQUIRED), hits, "a lapok címe és része; meglévő épület átalakítására", "Csak belső munkánál a tető és a homlokzat elhagyható.",
+               norm="required_sheets", severity="ask")
+
+
+TITLE_WORDS = """acces acoperis anexa balustrada caramida casa clasa copertina cota demisol demolare desfiintare detaliu detalii est etaj etapa executie existent existenta
+exterior exterioara exterioare extindere fatada fatade fatadei fereastra ferestre fundatie fundatii garaj general generala generale gard imprejmuire incadrare interior interioara interioare
+invelitoare invelitor invelitorii locuinta mansarda mansardei mobila mobilier nivel nord organizare parcare parter pergola perspectiva perspective pivnita pivnite plan planuri planseu
+poze poarta propunere propus propusa releveu relevante sarpanta santier scara scarii sectiune sectiuni situatie soclu subsol sud sura tablou tamplarie terasa trotuar usa usi vest zona""".split()
+
+
+@rule("S11", "sheets", "Elírás a lap címében")
+def r_typo(m):
+    hits = []
+    for l in m.s["layouts"]:
+        t = plain(l["name"])
+        for w in sorted(words(t)):
+            near = difflib.get_close_matches(w, TITLE_WORDS, 1, .8) if len(w) > 4 and w not in TITLE_WORDS else []
+            if near:
+                hits.append(f"{l['number']} {l['name']}: „{w}”, talán „{near[0]}”")
+        x = re.match(r"plan ([a-z]{1,3}) (incadrare|situatie|demolare)", t)
+        if x and x[1] != "de":
+            hits.append(f"{l['number']} {l['name']}: „{x[1]}” a „de” helyén")
+    return res(len(m.s["layouts"]), hits, "a cím szavai a szokásos lapcímek szavaihoz mérve, ékezet nélkül", "A cím a pecsétre és a lapjegyzékbe is bekerül.", severity="ask")
+
+
+@rule("S12", "sheets", "Üres projektadat")
+def r_info(m):
+    f = m.s.get("project_info")
+    if f is None:
+        return res(0, [], "", status="unverified", why="A projektadatok nem olvashatók ki, vagy régi a kiolvasás.")
+    return res(len(f), [INFO_FIELDS[k] for k, full in f.items() if not full], "Project Info mezők; a tartalmuk nem kerül a jelentésbe",
+               "Ilyenkor a pecsét szövegét laponként írják, ezért a cím vagy a szám laponként eltérhet.", severity="ask")
+
+
+@rule("S13", "sheets", "Alapértéken hagyott földrajzi hely")
+def r_place(m):
+    g = m.s.get("geo")
+    if g is None:
+        return res(0, [], "", status="unverified", why="A földrajzi hely nem olvasható ki, vagy régi a kiolvasás.")
+    hits = []
+    if all(abs(a - b) < 1e-4 for a, b in zip((g["latitude"], g["longitude"]), DEFAULT_PLACE)):
+        hits.append("a hely az Archicad kezdőértéke (Budapest), ezért a benapozás is téves")
+    if not g["altitude"] and not g["elevation"]:
+        hits.append("a ±0,00 abszolút magassága nincs megadva")
+    if not g["crs"]:
+        hits.append("nincs vetületi rendszer (Stereo 70)")
+    return res(3, hits, "Project Location és Survey Point", "A törvény a rajzra kéri az abszolút szintet és a Stereo 70 rendszert, nem a modellre: a lapot is nézd meg.",
+               norm="site_plan_base", severity="ask")
+
+
 # ---------------------------------------------------------------- normative rules
 @rule("N01", "norms", "Keskeny lépcső")
 def r_stair_width(m):
@@ -693,7 +783,6 @@ def r_room_area(m):
 def clear_heights(m, z):
     """Clear heights between slabs at sample points; None where no slab is above."""
     level = m.levels[z["floor"]]
-    y0 = m.part(z["details"]["stampPosition"]["y"])
     slabs = [s["details"] for s in m.of("Slab")]
     pts = [p for p in grid(box(z["details"]["polygonOutline"]), 12)[0] if covers(p, z["details"])]
     out = []
@@ -731,8 +820,8 @@ def r_height(m):
 
 
 # ---------------------------------------------------------------- running and reporting
-def check(snap, limits, split_y=None, parts=("felmérés", "javaslat")):
-    m, out = Model(snap, limits, split_y, parts), []
+def check(snap, limits, split_y=None, parts=("felmérés", "javaslat"), split_x=None):
+    m, out = Model(snap, limits, split_y, parts, split_x), []
     for rid, group, title, f in RULES:
         try:
             r = f(m)
@@ -789,7 +878,9 @@ def main(argv=None):
     p.add_argument("--out", required=True, help="output folder, outside this repository")
     p.add_argument("--snapshot", help="snapshot file for check (default: <out>/snapshot.json)")
     p.add_argument("--port", type=int, default=19723)
-    p.add_argument("--split-y", type=float, help="survey model lies below this y, proposal above it")
+    side = p.add_mutually_exclusive_group()
+    side.add_argument("--split-y", type=float, help="survey model lies below this y, proposal above it")
+    side.add_argument("--split-x", type=float, help="survey model lies left of this x, proposal right of it")
     p.add_argument("--limits", default=os.path.join(HERE, "limits.json"))
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # a Windows console may not print Hungarian letters
@@ -805,7 +896,7 @@ def main(argv=None):
         json.dump(snap, open(path, "w", encoding="utf8"), ensure_ascii=False)
     if a.mode != "collect":
         snap, limits = json.load(open(path, encoding="utf8")), json.load(open(a.limits, encoding="utf8"))
-        results = check(snap, limits, a.split_y)
+        results = check(snap, limits, a.split_y, split_x=a.split_x)
         json.dump(results, open(os.path.join(a.out, "findings.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
         open(os.path.join(a.out, "report.md"), "w", encoding="utf8").write(report(snap, results, limits))
         for r in results:

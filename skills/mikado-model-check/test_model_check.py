@@ -39,6 +39,9 @@ def clean():
     sheets = [("A-01", "PLAN PARTER", "Parter (1)")] + [(f"A-0{i}", f"FAȚADA {d}", f"Fațada {d.title()} (1)") for i, d in enumerate(("NORD", "SUD", "EST", "VEST"), 2)]
     survey = [("A-06", "PLAN PARTER", "Parter (2)")] + [(f"A-{i:02}", f"FAȚADA {d}", f"Fațada {d.title()} (2)") for i, d in enumerate(("NORD", "SUD", "EST", "VEST"), 7)]
     layouts = [{"subset": s, "number": n, "name": t, "drawings": [d]} for s, part in (("PROPUNERE", sheets), ("RELEVEU", survey)) for n, t, d in part]
+    more = [("General", "PLAN DE ÎNCADRARE"), ("General", "PLAN DE SITUAȚIE"), ("RELEVEU", "POZE RELEVANTE EXTERIOARE"), ("RELEVEU", "SECȚIUNE AA"),
+            ("PROPUNERE", "PLAN DE SITUAȚIE"), ("PROPUNERE", "PLAN ÎNVELITOR"), ("PROPUNERE", "SECȚIUNE AA")]
+    layouts += [{"subset": s, "number": f"A-{i}", "name": t, "drawings": [f"{t} (1)"]} for i, (s, t) in enumerate(more, 11)]
     views = [{"guid": "V" + l["number"], "type": "ElevationItem" if "FAȚADA" in l["name"] else "StoryItem", "name": l["drawings"][0],
               "source": l["drawings"][0][:-4], "source_guid": "P" + l["number"], "part": l["subset"] if "FAȚADA" in l["name"] else ""} for l in layouts]
     return {"schema": 1, "taken": "2026-01-01T00:00:00", "project": "synthetic", "stories": [{"index": 0, "name": "Parter", "level": 0}],
@@ -47,7 +50,8 @@ def clean():
                          opening("Window", "WIN1", "Window", 2, 1.2), opening("Door", "DOOR1", "Door", 6, .9), slab("S1", 0), slab("S2", 2.85),
                          zone("Z1", "01", "Cameră", rect(0, 0, 4, 5), 20), zone("Z2", "02", "Bucătărie", rect(4, 0, 8, 5), 20),
                          el("Stair", "ST1", "Stair", stepNum=16, riserHeight=.175, treadDepth=.28, flightWidth=1.0, totalHeight=2.8, zCoordinate=0)],
-            "layouts": layouts, "views": views,
+            "layouts": layouts, "views": views, "project_info": {k: True for k in c.INFO_FIELDS},
+            "geo": {"latitude": 45.0, "longitude": 25.0, "altitude": 500, "elevation": 500, "crs": "Stereo 70"},
             "drawings": [{"layout": l["number"], "manual": False, "link": "InternalView", "view": "V" + l["number"]} for l in layouts]}
 
 
@@ -89,6 +93,8 @@ MUTANTS = {
     "S06": lambda s: s["views"].append({"guid": "VX", "type": "WorksheetItem", "name": "Detaliu", "source": "Detaliu", "source_guid": "PX", "part": ""}),
     "S07": lambda s: s["layouts"].pop(0), "S08": lambda s: s["views"][2].update(name="Fațada Nord Vest (1)"),
     "S09": lambda s: s["views"].append({"guid": "VS", "type": "SectionItem", "name": "SECȚIUNE CC", "source": "SECȚIUNE CC", "source_guid": "PS", "part": "PROPUNERE"}),
+    "S10": lambda s: s["layouts"].pop(10), "S11": lambda s: s["layouts"][11].update(name="PLAN SE SITUAȚIE"),
+    "S12": lambda s: s["project_info"].update(PROJECTNUMBER=False), "S13": lambda s: s["geo"].update(altitude=0, elevation=0),
     "N01": d("ST1", flightWidth=.8), "N02": d("ST1", riserHeight=.207, treadDepth=.22), "N03": d("ST1", treadDepth=.33),
     "N04": p("Z1", calculated="3,90", measured="3,90"), "N05": d("S2", zCoordinate=2.5),
 }
@@ -165,10 +171,47 @@ class Tests(unittest.TestCase):
                 return {"GetProjectInfo": {"projectLocation": "/x/work.pln"}, "GetCurrentWindowType": {"currentWindowType": "Layout"}}[name]
         self.assertRaises(SystemExit, c.collect, Fake())
 
+    def test_old_snapshot_is_unverified(self):
+        s = clean()
+        del s["project_info"], s["geo"]
+        r = run(s)
+        self.assertEqual((r["S12"]["status"], r["S13"]["status"]), ("unverified", "unverified"))
+
+    def test_each_required_sheet_is_missed(self):
+        for i in (10, 11, 12, 13, 14, 15, 16):
+            s = clean()
+            name = s["layouts"].pop(i)["name"]
+            self.assertEqual(run(s)["S10"]["status"], "finding", name)
+
+    def test_misspelled_words_and_normal_titles(self):
+        s = clean()
+        s["layouts"][13]["name"] = "SECȚUNE AA"
+        self.assertIn("sectiune", " ".join(run(s)["S11"]["hits"]))
+        for ok in ("TABLOU DE TÂMPLĂRIE FEREASTRĂ", "DETALIU SCARĂ INTERIOARĂ", "ORGANIZARE DE ȘANTIER ETAPA II", "PLAN DEMOLARE", "FAȚADA EST, VEST", "PLAN PIVNIȚĂ"):
+            s["layouts"][13]["name"] = ok
+            self.assertEqual(run(s)["S11"]["hits"], [], ok)
+
+    def test_split_along_x(self):
+        s = clean()
+        get(s, "Z1")["details"]["stampPosition"] = {"x": -9, "y": 1}
+        MUTANTS["N04"](s)  # small room, but it is in the survey
+        self.assertEqual(run(s, split_x=0)["N04"]["hits"], [])
+        self.assertEqual(len(run(s)["N04"]["hits"]), 1)
+
+    def test_project_info_text_is_not_stored(self):
+        class Fake:
+            def tapir(self, name, params=None):
+                if name == "GetGeoLocation":
+                    raise c.ReadError("old Tapir")
+                return {"fields": [{"projectInfoId": "PROJECTNAME", "projectInfoValue": "secret"}]}
+        r = c.read_site(Fake())
+        self.assertNotIn("secret", json.dumps(r))
+        self.assertEqual((r["project_info"]["PROJECTNAME"], r["project_info"]["PROJECTNUMBER"], r["geo"]), (True, False, None))
+
     def test_section_with_its_sheet_is_silent(self):
         s = clean()
         MUTANTS["S09"](s)
-        s["layouts"].append({"subset": "PROPUNERE", "number": "A-11", "name": "SECȚIUNE CC", "drawings": ["SECȚIUNE CC"]})
+        s["layouts"].append({"subset": "PROPUNERE", "number": "A-30", "name": "SECȚIUNE CC", "drawings": ["SECȚIUNE CC"]})
         self.assertEqual(run(s)["S09"]["status"], "clear")
 
 

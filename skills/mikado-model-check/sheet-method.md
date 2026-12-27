@@ -1,15 +1,19 @@
 # Mikado sheet method
 
-Read from the Layout Book of one real project (34 sheets, December 2026). „Seen" was read in the file. „Inferred" is a conclusion that the architect has not confirmed yet. Check both on the next project.
+Read from the Layout Books of two projects made from one template, and from the exported sheets of four (26 to 34 sheets each, 2026). „Seen" was read in the files. „Inferred" is a conclusion that the architect has not confirmed yet. Check both on the next project.
+
+What each drawing must contain: [drawing-components.md](drawing-components.md). Location and site plan with the law: [site-plan-law.md](site-plan-law.md). Folders and template: [folder-template.md](folder-template.md).
 
 ## Order (seen)
 
 1. **General:** PLAN DE ÎNCADRARE, PLAN DE SITUAȚIE.
 2. **RELEVEU** (existing state): floor plans from the bottom up, roof, facades, sections, POZE RELEVANTE.
-3. **PROPUNERE** (proposed state): PLAN DE SITUAȚIE, floor plans from the bottom up, roof, facades, sections, PLAN DEMOLARE, door table, window table, details (plinth, stair, roof window), PERSPECTIVE, ORGANIZARE DE ȘANTIER (demolition stage, execution stage).
+3. **PROPUNERE** (proposed state): PLAN DE ÎNCADRARE (two of four sets repeat it), PLAN DE SITUAȚIE, floor plans from the bottom up, roof, facades, sections, PLAN DEMOLARE, door table, window table, details (plinth, stair, roof window), PERSPECTIVE, ORGANIZARE DE ȘANTIER (demolition stage, execution stage).
 
 - Numbers are automatic („A - nn") and run through the whole book. A sheet inserted in the middle renumbers every sheet after it.
-- Every survey plan, facade and section has a pair in the proposal (inferred as a rule). The proposal adds storeys and sheets of its own.
+- **A gap in the exported numbers is a sheet that is empty or was not exported,** not a wrong number. Look in the Layout Book: in one set the gaps were two empty details and two photo sheets; in another the site plan existed only as a signed scan.
+- The part name „General" is printed in the title block of the first two sheets; „PROPUNERE" stands before the title of the proposal sheets.
+- Every survey plan, facade and section has a pair in the proposal (inferred as a rule; one of four sets lacks one section). The proposal adds storeys and sheets of its own.
 - The proposal plans carry „C1" in the title. Meaning not confirmed.
 
 ## Format (seen)
@@ -17,7 +21,10 @@ Read from the Layout Book of one real project (34 sheets, December 2026). „See
 | Content | Scale | Paper |
 |---|---|---|
 | Location | 1:3000 | A4 portrait |
-| Site plan | 1:300 | A4 portrait |
+| Site plan | 1:300 | A3 landscape in three sets, A4 portrait in one |
+| Roof plan | 1:50 or 1:75 | A3 landscape |
+| Survey plan with a neighbour house | 1:100 | A3 landscape |
+| Site organisation | 1:200 | A3 landscape |
 | Plans, facades, sections, demolition | 1:50 | A3 landscape; A2 for a wide plan; A4 for a narrow section |
 | Plinth and stair detail | 1:20 | A4 or A3 |
 | Roof-window detail | 1:10 | same view placed several times, each with its own crop |
@@ -26,11 +33,12 @@ Read from the Layout Book of one real project (34 sheets, December 2026). „See
 - Drawings have no drawing title and no border, are cropped with a frame, and update manually.
 - Facade sheets carry a keynote legend (finishes) at the top left and numbered labels on the drawing. Level marks are drawn in the elevation, not on the sheet.
 - The automatic grid dimension of an elevation is kept below the ground (about y = -4 m), outside the crop.
-- Two short facades may share one A3 sheet („FAȚADA EST, VEST").
+- Two short drawings may share one sheet („FAȚADA EST, VEST"; sections AA and BB; ground floor and attic on A2).
+- A2 sheets can lack the date in the title block. Dates print in the American order (month/day/year): ask before you change it.
 
 ## Views and names (seen)
 
-- One view per sheet and scale, saved directly in the View Map. Archicad adds „(1)", „(2)". The layers are set in the view; no layer combination is used.
+- One view per sheet and scale, saved directly in the View Map. Archicad adds „(1)", „(2)". In one file the layers are set in the view and no layer combination is used; in the other nearly all views use „02 Drafting". Read the view settings before you make a view.
 - **The view name can be out of date.** Check the source of the drawing, not the view name.
 - A prepared worksheet can contain the paper frame. A 19.50 x 13.83 m rectangle is the usable A3 area at 1:50. Fit that frame to the sheet.
 - Existing and altered doors and windows have no Archicad classification, so they stay out of the joinery tables (inferred; ask before you classify them).
@@ -41,7 +49,9 @@ Read from the Layout Book of one real project (34 sheets, December 2026). „See
 2. Empty sheet (S01) with a finished view waiting for it (S06).
 3. Finished detail with no sheet at all (S06). It can also be an abandoned sketch: ask.
 4. Drawing from the wrong part or storey (S02), misleading view name (S08).
-5. A section with no sheet (S09). The program does not see a mark that is only drawn on the plan, with no section behind it: compare the marks on the plans with the sheet list.
+5. A required sheet that is missing (S10), a misspelled title (S11).
+6. Title-block texts that differ from sheet to sheet: export the PDFs and run `sheet_text_check.py`. The API does not give these texts.
+7. A section with no sheet (S09). The program does not see a mark that is only drawn on the plan, with no section behind it: compare the marks on the plans with the sheet list.
 
 ## Adding a missing sheet
 

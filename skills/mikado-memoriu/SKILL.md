@@ -7,7 +7,7 @@ description: "Román nyelvű memoriu de arhitectură írása vagy frissítése a
 
 Román nyelvű építészeti memoriut ír a tervlapokból és a projektadatokból. Tervezetet készít: a tartalmáért az építész és a szakági tervezők felelnek.
 
-Állapot: egy projekten készült, másodikon még nem próbáltuk, és az építész még nem nézte át.
+Állapot: v0.2.0. Egy projekten készült, és összevetettük az iroda négy memoriujával (három koncepció vagy engedély szintű, egy futó, 2026). Az építész még nem nézte át.
 
 ## Alapszabályok
 
@@ -23,9 +23,14 @@ Román nyelvű építészeti memoriut ír a tervlapokból és a projektadatokbó
 Kérd vagy keresd meg:
 
 - a teljes PDF-tervcsomagot, a felméréssel (releveu) együtt
-- certificat de urbanism, extras CF, ridicare topografică
-- studiu geotehnic, meglévő épületnél expertiză tehnică
+- certificat de urbanism (CU), extras CF, ridicare topografică
+- studiu geotehnic a verifikátor lapjával, meglévő épületnél expertiză tehnică
+- tema de proiectare, a kiadott avizek (víz, áram, gáz), dovada OAR
 - az iroda egy friss memoriuját, csak a fejléc és a forma miatt
+
+Hol keresd: a projektmappa `CU`, `CF`, `GEO`, `TOPO`, `AVIZE`, `DOKUMENTUMOK` és `STATIKA` almappájában. A mappa leírása: [folder-template.md](../mikado-model-check/folder-template.md). A legtöbb hiányzó adat ezekben van, ezért előbb ezeket olvasd el, és csak utána kérdezz. A `CI` mappában személyi iratok vannak, azt ne nyisd meg.
+
+**Adatok rangsora, ha két irat mást mond:** telekadat a CF-ből, szabályozás a CU-ból, talaj a geotechnikai tanulmányból, méret és anyag a legfrissebb tervlapról. A tema és a régi memoriu csak utánuk jön. Az eltérést mindig vedd fel a kérdéslistára.
 
 Olvasd el minden lap szövegét, és a fontos lapokat képként is nézd meg: a bútorozás például elárulhat egy rossz helyiségnevet. Hiányzó irat miatt ne állj meg, jelöld és haladj tovább.
 
@@ -36,7 +41,21 @@ A 169/2026-os törvény (CATUC) 2026-08-25 óta hatályos. Minden alkalommal né
 - 2. melléklet: az építési engedély tervének teljes tartalma. A memoriu pontjai: 1.4.2.
 - 3. melléklet: egyszerűsített tartalom, csak falusi egylakásos háznál, legfeljebb P+M szintszámmal és 150 mp összes beépített szintterülettel.
 - A korábban kiadott certificat de urbanism érvényes marad az 582. cikk (4) bekezdése szerint.
-- Proiect de idee esetén ugyanezt a szerkezetet használd, a hiányokat jelölve.
+- A CU megnevezheti a mellékletet és a kért iratokat. Akkor azt kövesd.
+
+A memoriunak két formája van, a fázis dönti el, melyik kell:
+
+| | Proiect de idee | PAC (régi nevén DTAC) |
+|---|---|---|
+| Szabályozás (1.2, 1.3) | ami ismert, a többi jelölve | CU száma, dátuma, érvényessége, UTR vagy zóna, POT és CUT maximum, engedett szintszámok |
+| Szakvélemények | „urmează” | szám, dátum, készítő, fő megállapítás |
+| Táblázat (2.2) | meglévő és javasolt | még egy oszlop: maxim admis prin CU |
+| Hulladék, parkolás, közművek | röviden | részletesen |
+| Organizare de șantier | egy bekezdés | munkavédelmi jogszabályokkal, a két organizációs lappal egyezően |
+| Program de execuție | nem kell | szakaszok hónapokkal, ha megadták |
+| Záradék | költségbecslésre való, engedélyhez és kivitelezéshez nem használható | nincs ilyen mondat |
+
+Ha a lapok fázisa és a kért fázis eltér, kérdezz rá.
 
 | 1.4.2 pont | Fejezet a memoriuban |
 |---|---|
@@ -82,9 +101,14 @@ A végén hely, dátum és aláírás, üresen.
 ### Mi kerül az egyes részekbe
 
 - **1.1–1.3**: a certificat de urbanism és az extras CF adatai. Ha nincs meg az irat, `[DE COMPLETAT]`.
+  Vesd össze a CU-t a tervvel, és minden eltérést vegyél fel a kérdéslista elejére: szerepel-e a javasolt szintszám az engedett szintszámok **listájában** (a D+P+M nem ugyanaz, mint a D+P vagy a P+1+M), belefér-e a POT és a CUT, teljesül-e a telekhatár-, az épülettávolság- és a tetőfeltétel, milyen avizt és tanulmányt kér.
 - **1.4**: a meglévő épületek rendeltetése, szintszáma, szerkezete, állapota, a felmérés alapján.
 - **1.5**: a bontás, átalakítás és bővítés tételesen. Minden tételhez legyen tervlap.
-- **2.2**: bilanț teritorial táblázat, meglévő és javasolt oszloppal: suprafața terenului, Sc, Sd, Su, POT, CUT, regim de înălțime, H cornișă, H coamă, spații verzi, parcări.
+- **2.2**: bilanț teritorial táblázat, épületenként és összesen, meglévő és javasolt oszloppal: suprafața terenului, Sc, Sd, Su, POT, CUT, regim de înălțime, H cornișă, H coamă, carosabil, pietonal, spații verzi, parcări. Ellenőrizd számolással:
+  - az összes Sc és Sd az épületek összege, a bontott épület nélkül
+  - POT = Sc összesen / telek x 100, CUT = Sd összesen / telek
+  - spații verzi = telek - **Sc** - carosabil - pietonal. Az egyik mintában kimaradt a levonásból a beépített terület
+  - ha a CF és a felmérés mást ad, mindkettőt írd le, forrással
 - **2.3**: a következményosztály a 6. melléklet és a 370. cikk szerint:
 
 | Clasa de consecințe | Régi kategória | Clasa de importanță |
@@ -94,10 +118,13 @@ A végén hely, dátum és aláírás, üresen.
 | CC3 | B, deosebită | II |
 | CC4 | A, excepțională | I |
 
-  A „D – importanță normală” hibás párosítás, régi memoriukban előfordulhat. CC1 esetén a tervezők vállalják a felelősséget (441. cikk), CC2-nél attestált verificator kell (442. cikk). Az osztályt a tervező erősíti meg.
+  A „D – importanță normală” hibás párosítás, régi memoriukban előfordulhat. CC1 esetén a tervezők vállalják a felelősséget (441. cikk), CC2-nél attestált verificator kell (442. cikk). Az osztályt a tervező erősíti meg. Ha a CU verifikátort kér, akkor CC1 esetén is kell.
+- **2.1 és 4 a)**: vesd össze a geotechnikai tanulmány feltételét a beavatkozással. Ha a tanulmány nem enged jelentős többletterhet, de a terv tetőteret vagy betonfödémet ad hozzá, az kérdés a statikusnak, nem fogalmazási ügy. Ahol ag ≥ 0,15 g és a beavatkozás a teljes szerkezetet érinti, a szakvéleménynek a szeizmikus kockázati osztályt is meg kell adnia (2. melléklet, 1.4.4 c).
 - **3.1**: helyiséglista szintenként, területtel, a lapok szerint.
+- **3 sorrendje a kész memoriukban**: koncepció, funkció, homlokzat és színek (NCS), lábazat, tető rétegei, ereszcsatorna, nyílászárók és a beépítésük, padlók rétegei, fűtés, terasz, kandalló, parkolás és hulladék. Az elemeket ebben a sorrendben keresd a lapokon.
 - **3.3–3.4**: anyag, szín, vastagság, rétegrend csak akkor, ha tervlapon szerepel.
 - **4**: mind a nyolc követelmény a 386. cikk szerint: a) rezistență mecanică și stabilitate; b) securitate la incendiu; c) igienă, sănătate și mediu înconjurător; d) siguranța și accesibilitatea în exploatare; e) protecție împotriva zgomotului; f) economie de energie și izolare termică; g) utilizare sustenabilă a resurselor naturale; h) emisii în mediul exterior al construcțiilor. Mindegyikhez csak igazolható adat.
+- **5**: közművenként külön: meglévő, javasolt, forrás. A hálózat léte és a bekötés két külön dolog: az aviz igazolhat vízhálózatot ott is, ahol a memoriu kutat ír. Ha nincs csatornahálózat, a saját megoldás (medence, tisztító) a rajzra is kell.
 - **5**: megközelítés, közművek, távolságok a telekhatártól, szomszédok, hulladék, környezetvédelmi irat. A 268. cikk (2) bekezdése szerint egylakásos háznál általában nem kell környezetvédelmi hatósági irat, kivéve védett természeti területen. Állattartó melléképületnél ez a mentesség nem érvényes.
 - **7**: időtartam csak akkor, ha megadták.
 
@@ -123,11 +150,24 @@ A végén hely, dátum és aláírás, üresen.
 
 ## 5. Ellenőrzőlista
 
+**Más projekt maradéka.** A memoriu mindig egy régebbi másolatából készül, és a maradék az utolsó fejezetekben szokott lenni. Fejezetenként nézd meg:
+
+- [ ] A kataszteri szám, az utca, a házszám és a telek területe egyezik a CF-fel, a CU-val, a tema szövegével és **minden tervlap** pecsétjével. A szomszéd telek száma is előfordult már. Programmal: `sheet_text_check.py` a `mikado-model-check` skillben.
+- [ ] Minden épület, helyiség, anyag, szín és készülék szerepel a tervlapokon. Gázkazán gázhálózat nélkül, vagy másik épületrész a leírásban: maradék.
+- [ ] Nincs kétszer ugyanaz a bekezdés, és nincs régi dátum.
+- [ ] A táblázat **minden** cellája ennek a projektnek a száma. Egy bennmaradt Sd elrontja a CUT-ot is.
+
+**Tartalom**
+
 - [ ] A törvény minden pontja szerepel, vagy jelölve van a hiánya.
 - [ ] A területek összege egyezik. A galéria és az alacsony tetőtér külön jelölve.
 - [ ] Szintek, magasságok, falvastagságok és padlók egyeznek a lapok között.
 - [ ] A felmérés és a javaslat ugyanazt az épületet mutatja. A bontási terv is.
 - [ ] A projekt címében szereplő minden munkához van tervlap.
+- [ ] A ±0,00 abszolút szintje, a gerinc és az eresz magassága ugyanaz a memoriuban, a helyszínrajzon, a metszeten és a homlokzaton.
+- [ ] A lépcső fellépőinek száma, a kémény, a hőszigetelés vastagsága ugyanaz a szövegben és a rajzon.
+- [ ] A borderou lapszámai, címei és léptékei egyeznek a lapokkal.
+- [ ] A CU minden feltételére van válasz.
 - [ ] A mértékegységek jók.
 - [ ] ș és ț betűk, nem ş és ţ.
 - [ ] Nincs benne más megrendelő adata.

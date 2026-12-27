@@ -1,6 +1,6 @@
 {
   "_note": "Normative limits. status: official = read in the official text; copy = unofficial or scanned copy; secondary = trade source only. Re-check every entry before a permit submission.",
-  "checked_on": "2026-12-26",
+  "checked_on": "2026-12-27",
   "stair_width_main_m": {"value": 0.95, "source": "NP 063-2002, Tabelul 1 (locuințe, max. 2 niveluri)", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
   "stair_width_secondary_m": {"value": 0.90, "source": "NP 063-2002, Tabelul 1", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
   "stair_riser_max_m": {"value": 0.195, "source": "NP 063-2002 (19,5-22,5 cm csak szolgálati lépcsőhöz ajánlott)", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
@@ -9,5 +9,7 @@
   "room_height_m": {"value": 2.55, "source": "Ordinul MS 119/2014, art. 17", "status": "official", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293319", "note": "Tetőtérre és galériára a Legea 114/1996 kivételt ad (15 m³ légtér személyenként)."},
   "room_area_m2": {"value": 12.0, "source": "Ordinul MS 119/2014, art. 17", "status": "official", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293319"},
   "kitchen_area_m2": {"value": 5.0, "source": "Ordinul MS 119/2014, art. 17", "status": "official", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293319"},
-  "all_facades": {"value": 4, "source": "OAR, Ghid practic pentru piesele desenate de bază DTAC, 2026 (új épületre írva)", "status": "official", "url": "https://oar.archi/wp-content/uploads/2026/06/Ghid-practic-pentru-piesele-desenate-de-baza-DTAC.pdf"}
+  "all_facades": {"value": 4, "source": "OAR, Ghid practic pentru piesele desenate de bază DTAC, 2026 (új épületre írva)", "status": "official", "url": "https://oar.archi/wp-content/uploads/2026/06/Ghid-practic-pentru-piesele-desenate-de-baza-DTAC.pdf", "note": "Az útmutató a hatályon kívül helyezett 50/1991-es törvényre épül: szakmai ajánlás. A 169/2026-os törvény 2. melléklete is kéri a homlokzatokat."},
+  "required_sheets": {"value": 9, "source": "Legea 169/2026, Anexa nr. 2, pct. 1, 1.2, 1.4.3 și 1.4.4", "status": "copy", "url": "https://cgrbv.ro/wp-content/uploads/2026/08/CATUC-Legea_169_2026_Cod_Urbanism.pdf"},
+  "site_plan_base": {"value": null, "source": "Legea 169/2026, Anexa nr. 2, pct. 1.2 și 1.3", "status": "copy", "url": "https://cgrbv.ro/wp-content/uploads/2026/08/CATUC-Legea_169_2026_Cod_Urbanism.pdf"}
 }

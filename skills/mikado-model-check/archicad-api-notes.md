@@ -1,6 +1,6 @@
 # Archicad API notes
 
-Seen on Archicad 30.0.0 INT (build 3001) with Tapir 3.1.0 on macOS, December 2026. Check again after each update. The read-only check must not use the writing commands on this page.
+Seen on Archicad 30.0.0 (build 3001) and 30.1.0 INT with Tapir 3.1.0 on macOS, December 2026. Check again after each update. The read-only check must not use the writing commands on this page.
 
 ## Safety order for a writing task
 
@@ -21,6 +21,9 @@ Seen on Archicad 30.0.0 INT (build 3001) with Tapir 3.1.0 on macOS, December 202
 - **With a sheet or a section in front, `GetElementsByType` returns no model elements and no error.** Bring the floor plan to the front first.
 - Error 4001: Archicad is busy, or a dialog is open. Error 4002: the parameters do not match the schema.
 - „Up to date" on a drawing is not proof. Look at the picture.
+- Opening a second file from the shell (`open -a`) while a project is open does not switch the project, but it leaves a lock file. After any opening read `GetProjectInfo` and compare the path before you read the model.
+- `GetProjectInfoFields`, `GetGeoLocation`, `GetKeynotes` and the view settings can be read. `GetMissingLibPartNames` needs parameters (error 4002 without them).
+- Two drawings of one view can show different things, because each drawing has its own frame. The API result alone does not prove that two sheets are equal: look at the picture.
 - Stairs have no 3D box in the API.
 - Cut heights: intersect the 3D bodies with the cut plane. A bounding box gives wrong heights on a sloped roof or terrain.
 

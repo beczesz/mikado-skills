@@ -2,6 +2,16 @@
 
 This repository has its own version numbers.
 
+## 0.8.0 (2026-12-27)
+
+Learned from the drawings and memorii of four house renovations of the same office. Not reviewed by the architect yet.
+
+- `mikado-model-check` v0.5.0, 36 rules. New: S10 missing sheet that Law 169/2026 asks for, S11 misspelled sheet title, S12 empty Project Info, S13 geographic place left at its start value. New option `--split-x` for a survey and a proposal side by side along x.
+- New program `sheet_text_check.py`: compares address, cadastral number, phase, project title, absolute level and placeholders on the exported sheet PDFs. On real sets it found a neighbour's cadastral number, two addresses, two absolute levels and deleted keynotes.
+- New notes: `drawing-components.md` (what belongs on each drawing), `site-plan-law.md` (location and site plan: mandatory, recommended, office practice, proposals), `folder-template.md` (project folder and Archicad template). `sheet-method.md` corrected: the site plan is A3 landscape in most sets.
+- `mikado-memoriu` v0.2.0: two forms by phase, leftovers from another project, area table arithmetic, conditions of the CU, geotechnical data.
+- Dropped after a look at the pictures: a rule that reported the same view on the existing and the proposed site plan. One worksheet holds both versions, so the rule was wrong on both test projects.
+
 ## 0.7.0 (2026-12-27)
 
 - New skill `mikado-render` v0.1.0: photo-like exterior pictures from an Archicad model with Blender and CC0 materials from Poly Haven. Candidate, tried on one project, not reviewed by the architect yet.
