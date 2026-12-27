@@ -2,6 +2,11 @@
 
 This repository has its own version numbers.
 
+## 0.6.0 (2026-12-27)
+
+- New skill `mikado-area-calc` v0.1.0: built area, total floor area, useful area, POT and CUT, measured from the Archicad walls and again from the exported IFC. Candidate, tried on one project, not reviewed by the architect yet.
+- Lesson: the IFC translator „Exact Geometry Export" left out about half of the walls without a warning. „General Parametric Export" wrote all of them.
+
 ## 0.5.0 (2026-12-27)
 
 - New skill `mikado-memoriu`: drafts a Romanian architecture memoriu from the drawing set, following Law 169/2026. Candidate, tried on one project, not reviewed by the architect yet.

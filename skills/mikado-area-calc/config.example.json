@@ -1,0 +1,29 @@
+{
+  "plot": {"area": 800, "source": "planșa A-02"},
+  "min_thickness": 0.10,
+  "drop_narrower": 0.60,
+  "exclude": [],
+  "levels": [
+    {
+      "name": "Parter existent", "state": "existing", "story": 0,
+      "region": [-1, -30, 13, -15], "cut_z": 1.0, "ac": true
+    },
+    {
+      "name": "Parter propus", "state": "proposed", "story": 0,
+      "region": [-1, -1, 19, 10], "cut_z": 1.0, "ac": true,
+      "parts": [
+        {"name": "Locuință", "region": [-1, -1, 12, 10]},
+        {"name": "Extindere", "region": [12, -1, 19, 10]}
+      ]
+    },
+    {
+      "name": "Mansardă", "state": "proposed", "story": 1,
+      "region": [-1, -1, 13, 10], "cut_z": 3.1, "floor_z": 2.9, "heights": [1.80, 1.90],
+      "deduct": [{"what": "zone cu h < 1,80 m", "area": 14.2, "why": "tabelul de înălțimi"}]
+    }
+  ],
+  "other": [
+    {"name": "Terasă acoperită", "state": "proposed", "ac": 18.0, "ad": 0, "source": "planșa A-12"},
+    {"name": "Șură", "state": "proposed", "ac": null, "ad": null, "source": "[DE COMPLETAT]"}
+  ]
+}

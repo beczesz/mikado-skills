@@ -1,11 +1,12 @@
 # Mikado skills
 
-Skills for Claude Code that help an architect who works in Archicad. There are two skills now:
+Skills for Claude Code that help an architect who works in Archicad. The skills:
 
 | Skill | What it does |
 |---|---|
 | [mikado-model-check](skills/mikado-model-check/SKILL.md) | Reads the open Archicad project and writes a Hungarian report: missing or wrong sheets, model data, Romanian stair and room limits. It also holds the office's method for sheets and sections. |
 | [mikado-memoriu](skills/mikado-memoriu/SKILL.md) | Writes a draft Romanian architecture memoriu from the drawing set, in the office's format and following Law 169/2026. Missing or contradicting data is marked, never invented. Tried on one project, not reviewed by the architect yet. |
+| [mikado-area-calc](skills/mikado-area-calc/SKILL.md) | Measures built area, total floor area and useful area per room, for the memoriu. It measures twice, from the Archicad walls and from the exported IFC, and shows the difference. Tried on one project, not reviewed by the architect yet. |
 
 **Magyar telepítési leírás: [INSTALL.hu.md](INSTALL.hu.md)**
 
@@ -14,6 +15,6 @@ Skills for Claude Code that help an architect who works in Archicad. There are t
 - Tested with Archicad 30 INT and Tapir 3.1.0 on macOS. The tests also run without Archicad. Windows is not tested yet.
 - Do not put project files, reports or drawings in this repository. It is public.
 
-`mikado-memoriu` needs only Claude Code. `mikado-model-check` needs: Archicad, the [Tapir add-on](https://github.com/ENZYME-APD/tapir-archicad-automation) (separate project, MIT licence, not included here), Python 3.9 or newer, Claude Code.
+`mikado-area-calc` needs the same as `mikado-model-check`, and three Python packages: ifcopenshell, shapely, numpy. `mikado-memoriu` needs only Claude Code. `mikado-model-check` needs: Archicad, the [Tapir add-on](https://github.com/ENZYME-APD/tapir-archicad-automation) (separate project, MIT licence, not included here), Python 3.9 or newer, Claude Code.
 
 No licence is chosen yet, so the usual copyright rules apply.

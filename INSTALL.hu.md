@@ -1,9 +1,10 @@
 # Telepítés
 
-Két skill van itt:
+Ezek a skillek vannak itt:
 
 - **mikado-model-check**: a megnyitott Archicad-projektet nézi át. Csak olvassa, nem módosítja. Az 1–3. pont erről szól.
 - **mikado-memoriu**: román nyelvű memoriut ír a tervlapokból. Ehhez nem kell Archicad, lásd a 4. pontot.
+- **mikado-area-calc**: kiszámolja a beépített, a szint- és a hasznos területeket a memoriuhoz. Lásd az 5. pontot.
 
 ## 1. Ami kell hozzá
 
@@ -48,6 +49,22 @@ Kézzel ugyanúgy megy, mint a 2. pontban, csak a `skills/mikado-memoriu` mappá
 **Használat:** add meg a tervcsomag PDF-jét és a meglévő iratokat (certificat de urbanism, extras CF, szakvélemények), majd írd be: `/mikado-memoriu`, vagy ennyit: „Írj memoriut ehhez a tervhez.”
 
 Egy szerkeszthető román szöveget és egy külön kérdéslistát kapsz. Ami hiányzik, ott `[DE COMPLETAT]` áll, ami ellentmondásos, ott `[DE VERIFICAT]`. Beadás előtt az építésznek át kell néznie, és a jogszabályok hatályát ellenőrizni kell.
+
+## 5. Területszámítás (mikado-area-calc)
+
+Kell hozzá az Archicad, a Tapir és a Python az 1. pont szerint, és három Python-csomag. Ezeket a Claude felteszi, ha igent mondasz rá.
+
+**Telepítés:** nyiss egy helyi munkamenetet a Claude Code-ban, és írd be ezt:
+
+> Telepítsd a https://github.com/beczesz/mikado-skills repóból a mikado-area-calc skillt a saját skillmappámba (~/.claude/skills), tedd fel a szükséges Python-csomagokat egy külön környezetbe, és futtasd le a tesztjeit.
+
+**Használat:**
+
+1. Nyisd meg a projekt **másolatát** az Archicadben, elöl az alaprajzzal.
+2. Írd be: `/mikado-area-calc`, vagy ennyit: „Számold ki a területeket a memoriuhoz.”
+3. Az IFC-exportnál a **General Parametric Export** fordító kell. Az „Exact Geometry Export” a próbánkon a falak felét figyelmeztetés nélkül kihagyta.
+
+Egy román táblázatot kapsz, amelyet a memoriuba át lehet venni, és egy listát az eltérésekről. A program kétszer mér: egyszer az Archicad falaiból, egyszer az IFC-ből. Ez a számolást igazolja, a modell helyességét nem. Ami a modellben nincs meg, ott `[DE COMPLETAT]` áll.
 
 ## Jó tudni
 
