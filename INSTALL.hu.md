@@ -6,6 +6,7 @@ Ezek a skillek vannak itt:
 - **mikado-memoriu**: román nyelvű memoriut ír a tervlapokból. Ehhez nem kell Archicad, lásd a 4. pontot.
 - **mikado-area-calc**: kiszámolja a beépített, a szint- és a hasznos területeket a memoriuhoz. Lásd az 5. pontot.
 - **mikado-render**: fotószerű külső látványképet készít a modellből. Lásd a 6. pontot.
+- **mikado-sketch-to-plan**: a kézi felmérési skiccből méretarányos alaprajzot rajzol, és megnézi, kijönnek-e a méretek. Lásd a 7. pontot.
 
 ## 1. Ami kell hozzá
 
@@ -93,6 +94,18 @@ A Claude minden letöltés előtt megkérdez.
 **Ezeket készítsd elő:** a cserép típusa és színe, a vakolat, a lábazat, a fa és az ablakok színe, 3–4 helyszíni fotó, és hogy melyik nézet fontos.
 
 A ház formája a modellből jön. A színek, a növények és a környezet feltételezés, amíg meg nem erősíted őket. Belső térhez és animációhoz ez a skill nem való.
+
+## 7. Kézi skiccből alaprajz (mikado-sketch-to-plan)
+
+Claude Code és Python kell hozzá az 1. pont szerint. Archicad és Tapir nem.
+
+**Telepítés:** nyiss egy helyi munkamenetet a Claude Code-ban, és írd be ezt:
+
+> Telepítsd a https://github.com/beczesz/mikado-skills repóból a mikado-sketch-to-plan skillt a saját skillmappámba (~/.claude/skills), és futtasd le a tesztjeit.
+
+**Használat:** add meg a beszkennelt skiccet (PDF vagy kép), és írd be: `/mikado-sketch-to-plan`, vagy ennyit: „Rajzold fel a házat a skiccből, és nézd meg, kijönnek-e a méretek.” Ha már van kész terv, azt is add meg: a program egymásra rajzolja a kettőt.
+
+Egy képet, egy DXF-fájlt és egy kérdéslistát kapsz. A bizonytalan szám piros. A rajz vázlat az ellenőrzéshez, a felmérést nem helyettesíti. Ferde falat, homlokzatot és tetőt még nem rajzol.
 
 ## Jó tudni
 

@@ -1,0 +1,10 @@
+{
+ "rooms": {
+  "living": {"w": 421, "h": 510},
+  "bed": {"w": 360, "h": 345, "cause": "undecided", "why": "the plan moved the wall to the bath by 15 cm"},
+  "bath": {"h": 150, "cause": "undecided", "why": "same wall"}
+ },
+ "openings": {
+  "bed-window": {"width": 150, "cause": "designer", "why": "new window in the proposal"}
+ }
+}

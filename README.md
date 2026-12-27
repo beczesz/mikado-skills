@@ -8,6 +8,7 @@ Skills for Claude Code that help an architect who works in Archicad. The skills:
 | [mikado-memoriu](skills/mikado-memoriu/SKILL.md) | Writes a draft Romanian architecture memoriu from the drawing set, in the office's format and following Law 169/2026. Missing or contradicting data is marked, never invented. Written from one project and compared with the memorii of four, not reviewed by the architect yet. |
 | [mikado-area-calc](skills/mikado-area-calc/SKILL.md) | Measures built area, total floor area and useful area per room, for the memoriu. It measures twice, from the Archicad walls and from the exported IFC, and shows the difference. Tried on one project, not reviewed by the architect yet. |
 | [mikado-render](skills/mikado-render/SKILL.md) | Makes photo-like exterior pictures from the Archicad model: IFC export, a check that no wall, window or door got lost, then Blender with free CC0 materials. Colours and surroundings are assumptions until the architect confirms them. Tried on one project, not reviewed by the architect yet. |
+| [mikado-sketch-to-plan](skills/mikado-sketch-to-plan/SKILL.md) | Draws a scale plan (SVG, DXF) from a hand survey sketch, checks if the written dimensions add up, and compares the sketch with the drawn plan. Tried on the sketches of four projects, not reviewed by the architect yet. |
 
 **Magyar telepítési leírás: [INSTALL.hu.md](INSTALL.hu.md)**
 
@@ -16,6 +17,6 @@ Skills for Claude Code that help an architect who works in Archicad. The skills:
 - Tested with Archicad 30 INT and Tapir 3.1.0 on macOS. The tests also run without Archicad. Windows is not tested yet.
 - Do not put project files, reports or drawings in this repository. It is public.
 
-`mikado-area-calc` needs the same as `mikado-model-check`, and three Python packages: ifcopenshell, shapely, numpy. `mikado-memoriu` needs only Claude Code. `mikado-render` needs [Blender](https://www.blender.org/download/) 5, two Python packages (ifcopenshell, numpy) and about 380 MB of materials from [Poly Haven](https://polyhaven.com/license); none of these is included here. `mikado-model-check` needs (the PDF comparison also needs `pdftotext` from poppler): Archicad, the [Tapir add-on](https://github.com/ENZYME-APD/tapir-archicad-automation) (separate project, MIT licence, not included here), Python 3.9 or newer, Claude Code.
+`mikado-area-calc` needs the same as `mikado-model-check`, and three Python packages: ifcopenshell, shapely, numpy. `mikado-memoriu` needs only Claude Code. `mikado-sketch-to-plan` needs Claude Code and Python 3.9 or newer, no packages. `mikado-render` needs [Blender](https://www.blender.org/download/) 5, two Python packages (ifcopenshell, numpy) and about 380 MB of materials from [Poly Haven](https://polyhaven.com/license); none of these is included here. `mikado-model-check` needs (the PDF comparison also needs `pdftotext` from poppler): Archicad, the [Tapir add-on](https://github.com/ENZYME-APD/tapir-archicad-automation) (separate project, MIT licence, not included here), Python 3.9 or newer, Claude Code.
 
 No licence is chosen yet, so the usual copyright rules apply.

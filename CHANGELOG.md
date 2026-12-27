@@ -2,6 +2,11 @@
 
 This repository has its own version numbers.
 
+## 0.9.0 (2026-12-27)
+
+- New skill `mikado-sketch-to-plan` v0.1.0: a scale plan from a hand survey sketch, a check of the written dimensions, and a comparison with the drawn plan. Candidate, tried on the sketches of four projects, not reviewed by the architect yet.
+- Lesson: the numbers are mostly readable. The usual error is a number tied to the wrong object. The drawn proportion may raise a question, but it must not replace a written number.
+
 ## 0.8.0 (2026-12-27)
 
 Learned from the drawings and memorii of four house renovations of the same office. Not reviewed by the architect yet.

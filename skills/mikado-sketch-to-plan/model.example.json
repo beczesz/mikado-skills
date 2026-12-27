@@ -1,0 +1,25 @@
+{
+ "name": "Sample house (invented)",
+ "outer_wall": 30,
+ "tolerance": 3,
+ "rooms": [
+  {"id": "living", "label": "living", "w": 420, "h": 510, "at": [0, 0], "height": 255, "drawn": {"w": 600, "h": 700}},
+  {"id": "bed", "label": "bedroom", "w": 360, "h": 330, "place": {"side": "right", "of": "living", "gap": 15}, "height": 254, "drawn": {"w": 520, "h": 460}},
+  {"id": "bath", "label": "bath", "w": 210, "h": 165, "place": {"side": "below", "of": "bed", "gap": 15}, "height": 250, "drawn": {"w": 300, "h": 230}},
+  {"id": "hall", "label": "hall", "w": 135, "h": 165, "place": {"side": "right", "of": "bath", "gap": 15}, "height": 250, "doubt": ["w"]}
+ ],
+ "openings": [
+  {"id": "living-window", "type": "window", "room": "living", "side": "S", "offset": 130, "width": 160, "height": 140, "sill": 90},
+  {"id": "bed-window", "type": "window", "room": "bed", "side": "N", "offset": 100, "from": "end", "width": 120, "height": 140, "sill": 90},
+  {"id": "bed-door", "type": "door", "room": "bed", "side": "W", "offset": 210, "width": 90, "height": 205, "wall": 15},
+  {"id": "bath-door", "type": "door", "room": "bath", "side": "E", "offset": null, "width": 75, "height": 200, "wall": 15}
+ ],
+ "chains": [
+  {"name": "east side depth: bed + wall + bath = living", "parts": [330, 15, 165], "total": 510},
+  {"name": "bath + wall + hall = bed", "parts": [210, 15, 135], "total": 360},
+  {"name": "the two sides end in one line", "parts": [510], "total": 510, "soft": true}
+ ],
+ "readings": [
+  {"where": "hall width", "value": 135, "alternatives": [185], "confidence": "unsure", "why": "the digit is overwritten"}
+ ]
+}
