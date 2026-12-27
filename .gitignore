@@ -1,0 +1,17 @@
+# project data never goes into this repository
+*.pln
+*.pla
+*.bpn
+*.plp
+*.tpl
+*.ifc
+*.dwg
+*.pdf
+*.png
+*.jpg
+snapshot.json
+findings.json
+report.md
+.env*
+__pycache__/
+.DS_Store

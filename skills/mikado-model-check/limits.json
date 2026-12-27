@@ -1,0 +1,13 @@
+{
+  "_note": "Normative limits. status: official = read in the official text; copy = unofficial or scanned copy; secondary = trade source only. Re-check every entry before a permit submission.",
+  "checked_on": "2026-12-26",
+  "stair_width_main_m": {"value": 0.95, "source": "NP 063-2002, Tabelul 1 (locuințe, max. 2 niveluri)", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
+  "stair_width_secondary_m": {"value": 0.90, "source": "NP 063-2002, Tabelul 1", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
+  "stair_riser_max_m": {"value": 0.195, "source": "NP 063-2002 (19,5-22,5 cm csak szolgálati lépcsőhöz ajánlott)", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
+  "stair_formula_min_m": {"value": 0.62, "source": "NP 063-2002, 2h + l = 62-64 cm", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
+  "stair_formula_max_m": {"value": 0.64, "source": "NP 063-2002, 2h + l = 62-64 cm", "status": "copy", "url": "https://teste-grila.ro/wp-content/uploads/2026/11/NP-063-2002.pdf"},
+  "room_height_m": {"value": 2.55, "source": "Ordinul MS 119/2014, art. 17", "status": "official", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293319", "note": "Tetőtérre és galériára a Legea 114/1996 kivételt ad (15 m³ légtér személyenként)."},
+  "room_area_m2": {"value": 12.0, "source": "Ordinul MS 119/2014, art. 17", "status": "official", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293319"},
+  "kitchen_area_m2": {"value": 5.0, "source": "Ordinul MS 119/2014, art. 17", "status": "official", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293319"},
+  "all_facades": {"value": 4, "source": "OAR, Ghid practic pentru piesele desenate de bază DTAC, 2026 (új épületre írva)", "status": "official", "url": "https://oar.archi/wp-content/uploads/2026/06/Ghid-practic-pentru-piesele-desenate-de-baza-DTAC.pdf"}
+}
