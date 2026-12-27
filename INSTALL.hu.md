@@ -5,6 +5,7 @@ Ezek a skillek vannak itt:
 - **mikado-model-check**: a megnyitott Archicad-projektet nézi át. Csak olvassa, nem módosítja. Az 1–3. pont erről szól.
 - **mikado-memoriu**: román nyelvű memoriut ír a tervlapokból. Ehhez nem kell Archicad, lásd a 4. pontot.
 - **mikado-area-calc**: kiszámolja a beépített, a szint- és a hasznos területeket a memoriuhoz. Lásd az 5. pontot.
+- **mikado-render**: fotószerű külső látványképet készít a modellből. Lásd a 6. pontot.
 
 ## 1. Ami kell hozzá
 
@@ -65,6 +66,33 @@ Kell hozzá az Archicad, a Tapir és a Python az 1. pont szerint, és három Pyt
 3. Az IFC-exportnál a **General Parametric Export** fordító kell. Az „Exact Geometry Export” a próbánkon a falak felét figyelmeztetés nélkül kihagyta.
 
 Egy román táblázatot kapsz, amelyet a memoriuba át lehet venni, és egy listát az eltérésekről. A program kétszer mér: egyszer az Archicad falaiból, egyszer az IFC-ből. Ez a számolást igazolja, a modell helyességét nem. Ami a modellben nincs meg, ott `[DE COMPLETAT]` áll.
+
+## 6. Látványterv (mikado-render)
+
+Kell hozzá:
+
+- **Blender 5**, ingyenes: [blender.org/download](https://www.blender.org/download/).
+- **Python** az 1. pont szerint, és két Python-csomag.
+- Kb. 380 MB fotózott anyag és növény a [Poly Havenről](https://polyhaven.com/license). Ingyenes, ügyfélmunkához is használható.
+- Az exporthoz az **Archicad**. Ha már van IFC-fájlod, az is elég.
+
+A Claude minden letöltés előtt megkérdez.
+
+**Telepítés:** nyiss egy helyi munkamenetet a Claude Code-ban, és írd be ezt:
+
+> Telepítsd a https://github.com/beczesz/mikado-skills repóból a mikado-render skillt a saját skillmappámba (~/.claude/skills), tedd fel a szükséges Python-csomagokat egy külön környezetbe, és futtasd le a tesztjeit.
+
+**Kipróbálás projekt nélkül:** írd be ezt: „Készíts próbaképet a mikado-render mintaházáról.” Így kiderül, hogy a gépeden minden működik.
+
+**Használat:**
+
+1. Nyisd meg a projekt **másolatát** az Archicadben.
+2. Írd be: `/mikado-render`, vagy ennyit: „Csinálj látványtervet a házról a kert felől.”
+3. Az IFC-exportnál a **General Parametric Export** fordító kell. A többi fordító falakat hagyhat ki figyelmeztetés nélkül. A program ezért összeveti a falak, ablakok és ajtók számát az Archicaddel, és eltérésnél megáll.
+
+**Ezeket készítsd elő:** a cserép típusa és színe, a vakolat, a lábazat, a fa és az ablakok színe, 3–4 helyszíni fotó, és hogy melyik nézet fontos.
+
+A ház formája a modellből jön. A színek, a növények és a környezet feltételezés, amíg meg nem erősíted őket. Belső térhez és animációhoz ez a skill nem való.
 
 ## Jó tudni
 
