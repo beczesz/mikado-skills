@@ -1,0 +1,19 @@
+{
+ "ai": "Megírja a kérelmet, a kiadott bizonylatból kiolvassa a kért avizokat, tanulmányokat és a lejáratot, és ebből feltölti a projekt listáját.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: a kérelem és a kiadott bizonylat.",
+ "human": "A beadás és az aláírás.",
+ "name": "Urbanisztikai bizonylat",
+ "order": 3,
+ "question": "Mi alapján döntöd el, hogy a koncepció előtt vagy után kérsz bizonylatot?",
+ "ro": "Certificat de urbanism (CU)",
+ "rule": "Hosszabbítást legkésőbb 15 munkanappal a lejárat előtt kell kérni, legfeljebb 24 hónapra (169/2026. törvény, 257. cikk). A korábbi törvény szerint kiadott bizonylatoknál ezt ellenőrizni kell.",
+ "skills": [
+  {
+   "name": "CU kérelem és értelmezés",
+   "state": "missing"
+  }
+ ],
+ "what": "Kérelem a helyszínrajzokkal és leírással, díj befizetése, majd a kiadott bizonylat értelmezése."
+}

@@ -1,0 +1,83 @@
+{
+ "order": 4,
+ "name": "Minta: Erdőszéli faház",
+ "title": "Hétvégi ház 48 négyzetméteren",
+ "place": "Mintavölgy",
+ "number": "",
+ "kind": "Teljes tervezés",
+ "phase": "intake",
+ "headline": "Megvolt az első helyszíni látogatás. A kézi skiccből két méret hiányzik.",
+ "sent": {
+  "text": "Kérdéslista a hiányzó méretekről",
+  "to": "Ügyfél",
+  "date": "@-2",
+  "assumed": false
+ },
+ "waiting": "ügyfél, két méret",
+ "phases": {
+  "intake": {
+   "state": "active",
+   "assumed": false
+  },
+  "contract": {
+   "state": "todo",
+   "assumed": true
+  },
+  "cu": {
+   "state": "todo",
+   "assumed": false
+  },
+  "base": {
+   "state": "todo",
+   "assumed": false
+  },
+  "concept": {
+   "state": "todo",
+   "assumed": false
+  },
+  "dtac": {
+   "state": "todo",
+   "assumed": false
+  },
+  "avize": {
+   "state": "todo",
+   "assumed": false
+  },
+  "specialists": {
+   "state": "todo",
+   "assumed": false
+  },
+  "dossier": {
+   "state": "todo",
+   "assumed": false
+  },
+  "permit": {
+   "state": "todo",
+   "assumed": false
+  },
+  "execution": {
+   "state": "todo",
+   "assumed": true
+  },
+  "site": {
+   "state": "todo",
+   "assumed": true
+  }
+ },
+ "items": [],
+ "steps": [
+  {
+   "id": "s1",
+   "done": false,
+   "kind": "do",
+   "text": "A skicc felrajzolása és a méretek összeadása",
+   "due": "@+3",
+   "assumed": false
+  }
+ ],
+ "flags": [],
+ "deadlines": [],
+ "money": "",
+ "closed": false,
+ "checked": "@-1"
+}

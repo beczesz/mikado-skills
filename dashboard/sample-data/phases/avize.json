@@ -1,0 +1,19 @@
+{
+ "ai": "Megírja a kérelmeket, számolja a határidőt, szól, ha sürgetni kell, a beérkezett avizt elolvassa és a helyére teszi.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: intézményenként egy mappa.",
+ "human": "Az aláírás, a beadás és a fizetés jóváhagyása.",
+ "name": "Avizok",
+ "order": 7,
+ "question": "Melyik avizt adod be e-mailben, melyiket személyesen, és kinél kell sürgetni?",
+ "ro": "Avize și acorduri",
+ "rule": "A kibocsátónak általában 15 napja van a beadástól; a környezetvédelemre és a műemlékekre külön határidő vonatkozik (169/2026. törvény, 269. cikk (9) bekezdés).",
+ "skills": [
+  {
+   "name": "Aviz kérelmek és követés",
+   "state": "missing"
+  }
+ ],
+ "what": "A CU által kért engedélyek és hozzájárulások: kérelem, aláírás, díj, beadás, várakozás, aviz."
+}

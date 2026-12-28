@@ -1,0 +1,19 @@
+{
+ "ai": "Kitölti az iratokat, és ellenőrzi, nem maradt-e bennük másik projekt adata.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: aláírt szerződés és tervezési téma.",
+ "human": "Az ár, a vállalt határidő és az aláírás.",
+ "name": "Szerződés",
+ "order": 2,
+ "question": "Mikor kérsz előleget, és elindul-e a munka, amíg nincs kifizetve?",
+ "ro": "Contract, tema de proiectare",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Szerződéscsomag",
+   "state": "missing"
+  }
+ ],
+ "what": "Szerződés, adatvédelmi nyilatkozat, tervezési téma, előlegszámla."
+}

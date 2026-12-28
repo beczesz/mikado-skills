@@ -1,0 +1,19 @@
+{
+ "ai": "Kitölti a kérelmet, figyeli a hiánypótlást és az engedély lejáratát.",
+ "answer": "",
+ "assumed": true,
+ "evidence": "A mintában: az engedély kérelme.",
+ "human": "A beadás.",
+ "name": "Építési engedély",
+ "order": 10,
+ "question": "Ki adja be a kérelmet, te vagy az ügyfél, és visszakerül-e hozzád az engedély?",
+ "ro": "Autorizație de construire (AC)",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Engedélykérelem",
+   "state": "missing"
+  }
+ ],
+ "what": "Az engedély kérelme, hiánypótlás, majd a kiadott engedély."
+}

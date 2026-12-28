@@ -1,0 +1,131 @@
+/* Mikado dashboard. Rules of the design system: whole areas of one colour, one drawn line, square corners, almost no motion. */
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-color:var(--wood) var(--white);scroll-padding-top:16px;color-scheme:light}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:400 var(--size-body)/1.45 var(--text);font-variant-numeric:lining-nums;color:var(--ink);background:var(--white);accent-color:var(--ink);overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.012em;line-height:1.08;text-wrap:balance}
+h1{font-size:var(--size-page);line-height:1.02;overflow-wrap:anywhere}
+h2{font-size:var(--size-h2);margin:48px 0 14px}
+h3{font-size:var(--size-h3);letter-spacing:0}
+p{max-width:36em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px}
+b{font-weight:600}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:3px}
+main:focus{outline:none}
+.wrap{padding-inline:var(--gut)}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--white);padding:12px 18px;z-index:9}
+.skip:focus{left:8px;top:8px}
+.on-tan{background:var(--tan)}
+.on-sand{background:var(--sand)}
+.on-ink{background:var(--ink);color:var(--sand)}
+.small{font-size:var(--size-small);line-height:1.35}
+.quiet{color:var(--quiet)}
+.risk{color:var(--bad);font-weight:600}
+
+/* Header: the title stands on the drawn line */
+header{position:relative}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:0 32px;padding-block:14px 0}
+.brand{display:inline-flex;align-items:center;min-height:44px;margin-right:auto;font:600 1.6rem/1 var(--display);letter-spacing:-.01em;text-decoration:none}
+nav{display:flex;margin-inline:-12px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding-inline:12px;text-decoration:none}
+nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+nav a[aria-current]{font-weight:600;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.title{padding-block:clamp(26px,4vw,56px) 10px}
+.title p{margin-bottom:12px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px}
+.ground{display:block;width:100%;height:14px;margin-bottom:-7px;position:relative;overflow:visible}
+.ground path{fill:none;stroke:var(--ink);stroke-width:var(--pen);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+main{flex:1;padding-bottom:88px}
+.lead{padding:34px 0 30px;font-size:1.25rem;line-height:1.4}
+.broken{border:2px solid var(--bad);padding:14px 18px;margin-top:28px}
+.broken li{overflow-wrap:anywhere}
+
+/* Controls */
+button,select,textarea{font:inherit;color:inherit;background:var(--white);border:1.5px solid var(--quiet);border-radius:var(--corner);min-height:46px;padding:8px 14px;max-width:100%}
+select{appearance:none;padding-right:34px;background:var(--white) url(chevron.svg) no-repeat right 11px center/14px;cursor:pointer;text-overflow:ellipsis}
+button{cursor:pointer;font-weight:500;transition:background-color .2s,color .2s}
+button:hover,select:hover{background-color:var(--touch);border-color:var(--ink)}
+button.main{background:var(--ink);border-color:var(--ink);color:var(--yellow)}
+button.main:hover{background:var(--ink-2);color:var(--white)}
+textarea{display:block;width:100%;min-height:92px;margin-top:8px;resize:vertical}
+textarea::placeholder{color:var(--quiet);opacity:1}
+input[type=checkbox]{width:24px;height:24px;margin:1px 0 0;flex:none}
+
+/* Phase squares: full = done, yellow = here, empty = ahead, dashed = assumption */
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.c{height:34px;border:1.5px solid var(--quiet);display:grid;place-items:center;color:var(--quiet)}
+.c svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c .dot{fill:currentColor}
+.c.done{background:var(--ink);border-color:var(--ink);color:var(--yellow)}
+.c.active,.c.waiting{background:var(--yellow);border-color:var(--ink);color:var(--ink)}
+.c.na{border-color:transparent}
+.c.q{border-style:dashed}
+.c.na.q{border-color:var(--tan)}
+.c.done.q{background:var(--tan);color:var(--ink)}
+.heads{display:none}
+.row{display:grid;gap:12px;padding:22px 0;border-top:1.5px solid var(--tan);text-decoration:none}
+.row:hover{background:var(--touch);box-shadow:-12px 0 0 var(--touch),12px 0 0 var(--touch)}
+.row:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.row h3{font-size:1.5rem}
+.row span{display:block}
+.row .strip{display:grid}
+.row .c{display:grid}
+.key{display:flex;flex-wrap:wrap;gap:10px 24px;padding:20px 0;border-top:1.5px solid var(--ink)}
+.key>span{display:flex;gap:9px;align-items:center;font-size:var(--size-small)}
+.key .c{width:28px;height:28px}
+
+/* Lists */
+li{border-top:1.5px solid var(--tan);padding:14px 0}
+.task{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px}
+.task label{display:block;cursor:pointer}
+.task.x label{text-decoration:line-through;color:var(--quiet)}
+.guess{display:inline-block;border:1.5px dashed var(--quiet);padding:0 8px;font-size:var(--size-small);white-space:nowrap}
+.facts{padding-block:34px 30px}
+.facts dl{display:grid;gap:22px 40px}
+.facts dt{font-size:var(--size-small);color:var(--quiet)}
+.facts dd{margin-top:2px;font:500 1.3rem/1.22 var(--display);font-variant-numeric:lining-nums}
+.facts dd .small,.facts .guess{font-family:var(--text);font-weight:400}
+.it{display:grid;gap:10px}
+.count{margin:-6px 0 14px}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.ph{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,160px);gap:14px;align-items:center;padding:7px 0}
+.ph select,.now select{width:100%}
+.now{margin-top:22px}
+.now select{margin-top:6px}
+.do{margin-top:12px}
+.phase{display:grid;gap:18px;border-top:1.5px solid var(--ink);padding:30px 0 40px}
+.phase h2{margin:0}
+.stack{display:grid;gap:18px;align-content:start}
+.pair{display:grid;gap:18px}
+.skills li{display:flex;flex-wrap:wrap;gap:0 10px;padding:8px 0}
+footer .wrap{padding-block:30px 34px}
+footer p{overflow-wrap:anywhere}
+
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--white);border:1.5px solid var(--yellow);border-radius:var(--corner);padding:8px 8px 8px 18px;min-height:62px;display:flex;gap:14px;align-items:center;z-index:9}
+#toast[hidden],#toast button[hidden]{display:none}
+#toast button{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+#toast button:hover{background:var(--white)}
+#toast button:focus-visible{outline-color:var(--yellow)}
+
+@media (min-width:700px) and (max-width:1099px){.facts dl{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){
+  .top{padding-top:22px}
+  .pair{grid-template-columns:1fr 1fr;gap:32px}
+  .phase{grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:48px}
+}
+@media (min-width:1100px){
+  .row,.heads{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) minmax(0,210px);gap:32px;align-items:center}
+  .heads{align-items:end;padding-bottom:10px}
+  .heads .strip{align-items:end}
+  .heads .strip span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:var(--size-small);line-height:1.1;justify-self:center;max-height:128px}
+  .row .c{height:44px}
+  .facts dl{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
+  .it{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .act{justify-content:flex-end;max-width:320px}
+}
+@media (max-width:420px){.ph{grid-template-columns:30px minmax(0,1fr) minmax(0,146px);gap:10px}.ph select{padding-inline:10px 28px;background-position-x:right 8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{nav,.act,button,select,textarea,#toast,.back{display:none!important}}

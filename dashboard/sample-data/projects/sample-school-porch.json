@@ -1,0 +1,74 @@
+{
+ "order": 5,
+ "name": "Minta: Iskola tornáca",
+ "title": "Tornác felújítása",
+ "place": "Mintafalva",
+ "number": "M-00",
+ "kind": "Felújítás",
+ "phase": "site",
+ "headline": "Elkészült, az irattár rendben.",
+ "sent": {
+  "text": "Átadási jegyzőkönyv",
+  "to": "Ügyfél",
+  "date": "@-210",
+  "assumed": false
+ },
+ "waiting": "senkire",
+ "phases": {
+  "intake": {
+   "state": "done",
+   "assumed": false
+  },
+  "contract": {
+   "state": "done",
+   "assumed": false
+  },
+  "cu": {
+   "state": "done",
+   "assumed": false
+  },
+  "base": {
+   "state": "done",
+   "assumed": false
+  },
+  "concept": {
+   "state": "done",
+   "assumed": false
+  },
+  "dtac": {
+   "state": "done",
+   "assumed": false
+  },
+  "avize": {
+   "state": "done",
+   "assumed": false
+  },
+  "specialists": {
+   "state": "done",
+   "assumed": false
+  },
+  "dossier": {
+   "state": "done",
+   "assumed": false
+  },
+  "permit": {
+   "state": "done",
+   "assumed": false
+  },
+  "execution": {
+   "state": "done",
+   "assumed": false
+  },
+  "site": {
+   "state": "done",
+   "assumed": true
+  }
+ },
+ "items": [],
+ "steps": [],
+ "flags": [],
+ "deadlines": [],
+ "money": "Kifizetve",
+ "closed": true,
+ "checked": "@-1"
+}

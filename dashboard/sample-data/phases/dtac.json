@@ -1,0 +1,31 @@
+{
+ "ai": "Ellenőrzi a modellt és a lapokat, megírja a műszaki leírást, kiszámolja a területeket.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: számozott tervlapok.",
+ "human": "A terv és a szakmai felelősség.",
+ "name": "Engedélyezési terv",
+ "order": 6,
+ "question": "Mi az utolsó ellenőrzés, amit egy lapon mindig megnézel, mielőtt kiadod?",
+ "ro": "DTAC, az új törvényben PAC",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Modell ellenőrzése: mikado-model-check",
+   "state": "candidate"
+  },
+  {
+   "name": "Műszaki leírás: mikado-memoriu",
+   "state": "candidate"
+  },
+  {
+   "name": "Területszámítás: mikado-area-calc",
+   "state": "candidate"
+  },
+  {
+   "name": "Látványterv: mikado-render",
+   "state": "candidate"
+  }
+ ],
+ "what": "Az építészeti tervlapok és a műszaki leírás az engedélyhez."
+}

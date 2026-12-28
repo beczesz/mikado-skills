@@ -1,0 +1,19 @@
+{
+ "ai": "A skiccből alaprajzot rajzol, a méretláncokat összeadja, a hiányzó méreteket listázza.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: a projekt első mappája, a legkorábbi dátumokkal.",
+ "human": "A helyszíni mérés és a beszélgetés.",
+ "name": "Felmérés",
+ "order": 1,
+ "question": "Mi az a lista, amit az első látogatásról mindig haza kell hozni?",
+ "ro": "Releveu",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Kézi skicc felrajzolása",
+   "state": "progress"
+  }
+ ],
+ "what": "Első találkozás a helyszínen: kézi skicc, méretek, fotók, az ügyfél kérése."
+}

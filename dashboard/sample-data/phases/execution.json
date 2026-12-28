@@ -1,0 +1,19 @@
+{
+ "ai": "Listázza a hiányzó részletrajzokat, mennyiségeket számol a modellből.",
+ "answer": "",
+ "assumed": true,
+ "evidence": "A mintában: részletrajzok.",
+ "human": "A részletmegoldások.",
+ "name": "Kiviteli terv",
+ "order": 11,
+ "question": "Minden projekthez készül kiviteli terv, vagy csak ha külön kérik?",
+ "ro": "PT + DDE",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Kiviteli részletek",
+   "state": "missing"
+  }
+ ],
+ "what": "Műszaki terv és részletrajzok a kivitelezéshez."
+}

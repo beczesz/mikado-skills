@@ -1,0 +1,19 @@
+{
+ "ai": "Összeállítja a tartalomjegyzéket, ellenőrzi, hogy minden lap és aláírás megvan, kitölti a jegyzőkönyvet.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: tartalomjegyzék és átadási jegyzőkönyv.",
+ "human": "Az aláírás és az átadás.",
+ "name": "Dosszié és átadás",
+ "order": 9,
+ "question": "Hány példányban és milyen sorrendben kéri a polgármesteri hivatal a dossziét?",
+ "ro": "Borderou, proces-verbal",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Dosszié összeállítása",
+   "state": "missing"
+  }
+ ],
+ "what": "Borító, tartalomjegyzék, aláírások, költségbecslés, átadási jegyzőkönyv, végszámla."
+}

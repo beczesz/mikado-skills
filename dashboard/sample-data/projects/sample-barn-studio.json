@@ -1,0 +1,128 @@
+{
+ "order": 2,
+ "name": "Minta: Csűr a dombon",
+ "title": "Csűr átalakítása műhellyé",
+ "place": "Mintavölgy",
+ "number": "M-02",
+ "kind": "Átalakítás",
+ "phase": "cu",
+ "headline": "Az urbanisztikai bizonylat lejárt, hosszabbítást nem találtam. Új bizonylat nélkül a többi irat sem használható.",
+ "sent": {
+  "text": "Homlokzati változatok",
+  "to": "Ügyfél",
+  "date": "@-48",
+  "assumed": true
+ },
+ "waiting": "polgármesteri hivatal",
+ "phases": {
+  "intake": {
+   "state": "done",
+   "assumed": false
+  },
+  "contract": {
+   "state": "done",
+   "assumed": false
+  },
+  "cu": {
+   "state": "active",
+   "assumed": false
+  },
+  "base": {
+   "state": "done",
+   "assumed": true
+  },
+  "concept": {
+   "state": "done",
+   "assumed": true
+  },
+  "dtac": {
+   "state": "active",
+   "assumed": false
+  },
+  "avize": {
+   "state": "todo",
+   "assumed": false
+  },
+  "specialists": {
+   "state": "todo",
+   "assumed": true
+  },
+  "dossier": {
+   "state": "todo",
+   "assumed": false
+  },
+  "permit": {
+   "state": "todo",
+   "assumed": false
+  },
+  "execution": {
+   "state": "todo",
+   "assumed": true
+  },
+  "site": {
+   "state": "todo",
+   "assumed": true
+  }
+ },
+ "items": [
+  {
+   "id": "i1",
+   "group": "Tanulmány",
+   "name": "Urbanisztikai bizonylat",
+   "state": "expired",
+   "date": "@-380",
+   "note": "12 hónapra szólt.",
+   "source": "CU mappa",
+   "assumed": false
+  },
+  {
+   "id": "i2",
+   "group": "Tanulmány",
+   "name": "Szerkezeti szakértői vélemény",
+   "state": "offer",
+   "date": "@-20",
+   "note": "Az ajánlatra még nem ment válasz.",
+   "source": "EXPERTIZA mappa",
+   "assumed": false
+  },
+  {
+   "id": "i3",
+   "group": "Aviz",
+   "name": "Műemlékvédelem",
+   "state": "draft",
+   "date": "@-9",
+   "note": "",
+   "source": "AVIZE/Cultura",
+   "assumed": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "done": false,
+   "kind": "decide",
+   "text": "Új bizonylatot kérünk, vagy volt hosszabbítás?",
+   "due": "@+0",
+   "assumed": false
+  },
+  {
+   "id": "s2",
+   "done": false,
+   "kind": "decide",
+   "text": "Elfogadjuk-e a szakértő ajánlatát?",
+   "due": "@+5",
+   "assumed": true
+  }
+ ],
+ "flags": [],
+ "deadlines": [
+  {
+   "text": "Az urbanisztikai bizonylat lejárt",
+   "date": "@-15",
+   "assumed": false
+  }
+ ],
+ "money": "",
+ "closed": false,
+ "checked": "@-1"
+}

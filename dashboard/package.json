@@ -1,0 +1,14 @@
+{
+  "name": "mikado-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local status board for the projects of a small architecture office",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js --open",
+    "sample": "node server.js --sample --open",
+    "check": "node server.js --check",
+    "test": "node --test test/*.test.js"
+  }
+}

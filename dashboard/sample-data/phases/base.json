@@ -1,0 +1,19 @@
+{
+ "ai": "Megírja a megrendelést, figyeli a határidőt, a beérkezett tanulmányt összeveti a CU és a telekkönyv adataival.",
+ "answer": "",
+ "assumed": false,
+ "evidence": "A mintában: telekkönyvi kivonat és a tanulmányok.",
+ "human": "A szakember kiválasztása.",
+ "name": "Alapadatok",
+ "order": 4,
+ "question": "Kikkel dolgozol rendszeresen, és ki fizeti a tanulmányokat?",
+ "ro": "CF, studiu topo, studiu geo, expertiză",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Tanulmányok megrendelése és ellenőrzése",
+   "state": "missing"
+  }
+ ],
+ "what": "Telekkönyvi kivonat, topográfiai és geotechnikai tanulmány, meglévő háznál szerkezeti szakértői vélemény."
+}

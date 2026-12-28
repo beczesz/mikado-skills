@@ -1,0 +1,91 @@
+{
+ "order": 3,
+ "name": "Minta: Kapu utcai lakás",
+ "title": "Belső átalakítás, falbontással",
+ "place": "Mintaváros",
+ "number": "M-03",
+ "kind": "Belsőépítészet",
+ "phase": "concept",
+ "headline": "Két változat ment ki. Az ügyfél a nyitott konyhát kérte, de írásban még nem fogadta el.",
+ "sent": {
+  "text": "Két alaprajzi változat",
+  "to": "Ügyfél",
+  "date": "@-6",
+  "assumed": false
+ },
+ "waiting": "ügyfél, melyik változat tetszik",
+ "phases": {
+  "intake": {
+   "state": "done",
+   "assumed": false
+  },
+  "contract": {
+   "state": "done",
+   "assumed": false
+  },
+  "cu": {
+   "state": "na",
+   "assumed": false
+  },
+  "base": {
+   "state": "na",
+   "assumed": true
+  },
+  "concept": {
+   "state": "waiting",
+   "assumed": false
+  },
+  "dtac": {
+   "state": "todo",
+   "assumed": false
+  },
+  "avize": {
+   "state": "todo",
+   "assumed": false
+  },
+  "specialists": {
+   "state": "todo",
+   "assumed": true
+  },
+  "dossier": {
+   "state": "todo",
+   "assumed": false
+  },
+  "permit": {
+   "state": "todo",
+   "assumed": true
+  },
+  "execution": {
+   "state": "todo",
+   "assumed": false
+  },
+  "site": {
+   "state": "na",
+   "assumed": false
+  }
+ },
+ "items": [],
+ "steps": [
+  {
+   "id": "s1",
+   "done": false,
+   "kind": "chase",
+   "text": "Az ügyfél írásos válaszának kérése",
+   "due": "@+1",
+   "assumed": true
+  },
+  {
+   "id": "s2",
+   "done": false,
+   "kind": "do",
+   "text": "A kibontandó fal egyeztetése a statikussal",
+   "due": "@+8",
+   "assumed": false
+  }
+ ],
+ "flags": [],
+ "deadlines": [],
+ "money": "Szerződés szerint két részletben",
+ "closed": false,
+ "checked": "@-1"
+}

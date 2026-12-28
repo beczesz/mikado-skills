@@ -1,0 +1,163 @@
+{
+ "order": 1,
+ "name": "Minta: Almáskert utca",
+ "title": "Új családi ház, földszint és tetőtér",
+ "place": "Mintafalva",
+ "number": "M-01",
+ "kind": "Teljes tervezés",
+ "phase": "avize",
+ "headline": "A víz megjött, az áram és a gáz még hiányzik. Az áramszolgáltató válasza nélkül nem adható be az engedélykérelem.",
+ "sent": {
+  "text": "Kérelem az áramszolgáltatónak",
+  "to": "Áramszolgáltató",
+  "date": "@-19",
+  "assumed": false
+ },
+ "waiting": "áramszolgáltató",
+ "phases": {
+  "intake": {
+   "state": "done",
+   "assumed": false
+  },
+  "contract": {
+   "state": "done",
+   "assumed": false
+  },
+  "cu": {
+   "state": "done",
+   "assumed": false
+  },
+  "base": {
+   "state": "done",
+   "assumed": false
+  },
+  "concept": {
+   "state": "done",
+   "assumed": false
+  },
+  "dtac": {
+   "state": "active",
+   "assumed": false
+  },
+  "avize": {
+   "state": "waiting",
+   "assumed": false
+  },
+  "specialists": {
+   "state": "active",
+   "assumed": false
+  },
+  "dossier": {
+   "state": "todo",
+   "assumed": false
+  },
+  "permit": {
+   "state": "todo",
+   "assumed": false
+  },
+  "execution": {
+   "state": "todo",
+   "assumed": true
+  },
+  "site": {
+   "state": "todo",
+   "assumed": true
+  }
+ },
+ "items": [
+  {
+   "id": "i1",
+   "group": "Tanulmány",
+   "name": "Urbanisztikai bizonylat",
+   "state": "received",
+   "date": "@-140",
+   "note": "12 hónapra szól.",
+   "source": "CU mappa",
+   "assumed": false
+  },
+  {
+   "id": "i2",
+   "group": "Aviz",
+   "name": "Víz és csatorna",
+   "state": "received",
+   "date": "@-30",
+   "note": "",
+   "source": "AVIZE/Apa",
+   "assumed": false
+  },
+  {
+   "id": "i3",
+   "group": "Aviz",
+   "name": "Villamos hálózat",
+   "state": "requested",
+   "date": "@-19",
+   "note": "15 nap volt a válaszra.",
+   "source": "AVIZE/Electrica",
+   "assumed": false
+  },
+  {
+   "id": "i4",
+   "group": "Aviz",
+   "name": "Gáz",
+   "state": "missing",
+   "date": "",
+   "note": "A bizonylat kéri, kérelmet nem találtam.",
+   "source": "CU 5. pont",
+   "assumed": true
+  },
+  {
+   "id": "i5",
+   "group": "Tanulmány",
+   "name": "Geotechnikai tanulmány",
+   "state": "received",
+   "date": "@-75",
+   "note": "",
+   "source": "GEO mappa",
+   "assumed": false
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "done": false,
+   "kind": "chase",
+   "text": "Az áramszolgáltató válaszának sürgetése",
+   "due": "@-4",
+   "assumed": false
+  },
+  {
+   "id": "s2",
+   "done": false,
+   "kind": "decide",
+   "text": "Kell-e gázcsatlakozás, vagy hőszivattyú lesz?",
+   "due": "@+2",
+   "assumed": false
+  },
+  {
+   "id": "s3",
+   "done": false,
+   "kind": "pay",
+   "text": "A geotechnikai számla kifizetése",
+   "due": "@+6",
+   "assumed": false
+  }
+ ],
+ "flags": [
+  {
+   "id": "f1",
+   "solved": false,
+   "text": "A bizonylaton 14-es, a telekkönyvben 16-os házszám szerepel.",
+   "source": "CU és CF kivonat"
+  }
+ ],
+ "deadlines": [
+  {
+   "text": "Az urbanisztikai bizonylat lejár",
+   "date": "@+225",
+   "assumed": false
+  }
+ ],
+ "money": "Előleg kifizetve, a második részlet a dosszié átadásakor esedékes",
+ "closed": false,
+ "checked": "@-1"
+}

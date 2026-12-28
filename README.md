@@ -10,6 +10,12 @@ Skills for Claude Code that help an architect who works in Archicad. The skills:
 | [mikado-render](skills/mikado-render/SKILL.md) | Makes photo-like exterior pictures from the Archicad model: IFC export, a check that no wall, window or door got lost, then Blender with free CC0 materials. Colours and surroundings are assumptions until the architect confirms them. Tried on one project, not reviewed by the architect yet. |
 | [mikado-sketch-to-plan](skills/mikado-sketch-to-plan/SKILL.md) | Draws a scale plan (SVG, DXF) from a hand survey sketch, checks if the written dimensions add up, and compares the sketch with the drawn plan. Tried on the sketches of four projects, not reviewed by the architect yet. |
 
+And one program:
+
+| Program | What it does |
+|---|---|
+| [dashboard](dashboard/README.md) | A status board in the browser for all running projects: where each one stands in twelve phases, what is waited for, which permit is missing or expired. It runs on your own computer (Node.js 20 or newer, no packages) and has invented sample projects to try. First version, the phases are not reviewed by the architect yet. |
+
 **Magyar telepítési leírás: [INSTALL.hu.md](INSTALL.hu.md)**
 
 - The `mikado-model-check` program only reads. It cannot change, save or publish a project.

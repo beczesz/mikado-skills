@@ -9,6 +9,9 @@
 *.pdf
 *.png
 *.jpg
+# the dashboard's real data stays outside; local.json holds only its path
+dashboard/local.json
+dashboard/data/
 snapshot.json
 findings.json
 report.md

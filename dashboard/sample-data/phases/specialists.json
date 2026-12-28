@@ -1,0 +1,19 @@
+{
+ "ai": "Elküldhető csomagot készít, összeveti a szakági terveket az építészettel, listázza az eltéréseket.",
+ "answer": "",
+ "assumed": true,
+ "evidence": "A mintában: a szakági tervek mappái.",
+ "human": "A szakági megoldás elfogadása.",
+ "name": "Szakági tervek",
+ "order": 8,
+ "question": "A statikus az engedélyezési terv előtt vagy után kapcsolódik be?",
+ "ro": "Rezistență, instalații, nZEB, verificator",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Szakági egyeztetés",
+   "state": "missing"
+  }
+ ],
+ "what": "Statika, gépészet, energetikai jelentés, a hites tervellenőr véleménye."
+}

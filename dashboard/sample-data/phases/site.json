@@ -1,0 +1,19 @@
+{
+ "ai": "A helyszíni fotókból naplót vezet, a projektet lezárja és rendezi.",
+ "answer": "",
+ "assumed": true,
+ "evidence": "A mintában: helyszíni fotók.",
+ "human": "A helyszíni döntések.",
+ "name": "Helyszín és zárás",
+ "order": 12,
+ "question": "Jársz-e ki az építkezésre, és mikor számít lezártnak egy projekt?",
+ "ro": "Urmărire de șantier",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Helyszíni napló és archiválás",
+   "state": "missing"
+  }
+ ],
+ "what": "Építkezés követése, módosítások, majd a projekt archiválása."
+}

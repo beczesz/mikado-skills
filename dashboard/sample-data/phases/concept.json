@@ -1,0 +1,23 @@
+{
+ "ai": "Területeket számol, látványtervet készít, összeírja a változatok közti különbséget és az ügyfélnek szóló levelet.",
+ "answer": "",
+ "assumed": true,
+ "evidence": "A mintában: a változatok mappája és az ügyfél írásos válasza.",
+ "human": "Maga a tervezés és a döntés az ügyféllel.",
+ "name": "Koncepció",
+ "order": 5,
+ "question": "Aláíratod-e az elfogadott változatot, vagy szóban zárjátok le?",
+ "ro": "Proiect de idee",
+ "rule": "",
+ "skills": [
+  {
+   "name": "Látványterv: mikado-render",
+   "state": "candidate"
+  },
+  {
+   "name": "Területszámítás: mikado-area-calc",
+   "state": "candidate"
+  }
+ ],
+ "what": "Változatok, látványtervek, egyeztetés, majd az elfogadott változat rögzítése (3. melléklet)."
+}

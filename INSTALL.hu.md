@@ -107,6 +107,26 @@ Claude Code és Python kell hozzá az 1. pont szerint. Archicad és Tapir nem.
 
 Egy képet, egy DXF-fájlt és egy kérdéslistát kapsz. A bizonytalan szám piros. A rajz vázlat az ellenőrzéshez, a felmérést nem helyettesíti. Ferde falat, homlokzatot és tetőt még nem rajzol.
 
+## 8. Projektek követése (dashboard)
+
+Ez nem skill, hanem egy kis program: a böngészőben mutatja az összes projektet, hogy melyik hol tart, mire vár, és melyik irat hiányzik vagy járt le. Csak [Node.js 20 vagy újabb](https://nodejs.org/) kell hozzá, Archicad nem.
+
+**Kipróbálás kitalált mintaprojektekkel:** a repó `dashboard` mappájában
+
+```bash
+npm run sample
+```
+
+Megnyílik a <http://localhost:4321> oldal. A mintában tett módosítások a program leállításakor eltűnnek.
+
+**Saját projektekkel:** a projektek adatai egy külön mappában legyenek, **ne ebben a repóban**, mert ez nyilvános. A mappa felépítése a [dashboard/README.md](dashboard/README.md) fájlban van; a legegyszerűbb, ha a Claude-ot kéred meg, hogy hozza létre. Utána írd az útvonalát a `dashboard/local.json` fájlba (ez a fájl nem kerül fel a repóba):
+
+```json
+{ "data": "~/Mikado/dashboard-data" }
+```
+
+Ezután `npm start`, vagy Macen dupla kattintás a `start.command` fájlra. Az oldalon tett módosítás rögtön a mappába kerül, és ha a Claude ír a mappába, az oldal magától frissül. Az oldal csak ezen a gépen nyílik meg, telefonról nem.
+
 ## Jó tudni
 
 - A Claude a kiolvasott projektadatokat feldolgozza, ezért azok eljutnak az AI-szolgáltatóhoz. Ügyfél projektjénél ezt vedd figyelembe.

@@ -2,6 +2,14 @@
 
 This repository has its own version numbers.
 
+## 0.12.0 (2026-12-28)
+
+First program that is not a skill. Not reviewed by the architect yet.
+
+- New `dashboard` v0.1.0: a status board for all projects, on this computer only (Node.js, no packages). Twelve phases, permits and studies, tasks, contradictions, notes.
+- It uses the design system of the office's website: colours, the Ysabeau letters (SIL Open Font License) and the drawn line. The logo is not included.
+- The repository holds only invented sample projects. The real ones are read from a folder outside it; a folder inside the repository is refused.
+
 ## 0.11.0 (2026-12-28)
 
 Two more Archicad files of finished projects read, so four files are known now. Not reviewed by the architect yet.
