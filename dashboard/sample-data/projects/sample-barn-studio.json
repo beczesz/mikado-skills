@@ -7,12 +7,6 @@
  "kind": "Átalakítás",
  "phase": "cu",
  "headline": "Az urbanisztikai bizonylat lejárt, hosszabbítást nem találtam. Új bizonylat nélkül a többi irat sem használható.",
- "sent": {
-  "text": "Homlokzati változatok",
-  "to": "Ügyfél",
-  "date": "@-48",
-  "assumed": true
- },
  "waiting": "polgármesteri hivatal",
  "phases": {
   "intake": {
@@ -117,9 +111,20 @@
  "flags": [],
  "deadlines": [
   {
+   "id": "d1",
    "text": "Az urbanisztikai bizonylat lejárt",
    "date": "@-15",
    "assumed": false
+  }
+ ],
+ "log": [
+  {
+   "id": "l1",
+   "dir": "out",
+   "text": "Homlokzati változatok",
+   "who": "Ügyfél",
+   "date": "@-48",
+   "assumed": true
   }
  ],
  "money": "",

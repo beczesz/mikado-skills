@@ -7,12 +7,6 @@
  "kind": "Belsőépítészet",
  "phase": "concept",
  "headline": "Két változat ment ki. Az ügyfél a nyitott konyhát kérte, de írásban még nem fogadta el.",
- "sent": {
-  "text": "Két alaprajzi változat",
-  "to": "Ügyfél",
-  "date": "@-6",
-  "assumed": false
- },
  "waiting": "ügyfél, melyik változat tetszik",
  "phases": {
   "intake": {
@@ -85,6 +79,32 @@
  ],
  "flags": [],
  "deadlines": [],
+ "log": [
+  {
+   "id": "l1",
+   "dir": "out",
+   "text": "Két alaprajzi változat",
+   "who": "Ügyfél",
+   "date": "@-6",
+   "assumed": false
+  },
+  {
+   "id": "l2",
+   "dir": "in",
+   "text": "Kérések az első változathoz",
+   "who": "Ügyfél",
+   "date": "@-16",
+   "assumed": false
+  },
+  {
+   "id": "l3",
+   "dir": "out",
+   "text": "Első alaprajzi változat",
+   "who": "Ügyfél",
+   "date": "@-24",
+   "assumed": false
+  }
+ ],
  "money": "Szerződés szerint két részletben",
  "closed": false,
  "checked": "@-1"

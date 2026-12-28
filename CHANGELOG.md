@@ -2,6 +2,17 @@
 
 This repository has its own version numbers.
 
+## 0.14.0 (2026-12-28)
+
+The dashboard becomes a tool for daily work, not only a board. Not reviewed by the architect yet.
+
+- `dashboard` v0.2.0: new projects, tasks, papers, deadlines and risks can be added, edited and deleted on the page. Everything can be undone, and a deleted file goes to `trash/`.
+- New log for each project: what went out, what came in, to whom and when. A change of a paper's state is written there by itself.
+- New page `Iratok`: all permits of all projects with the days of waiting. The first page starts with the urgent tasks.
+- What was only assumed can be confirmed with one click. A deadline can warn 30 days before, for the extension.
+- A copy of the data every day. A second double click opens the page that already runs.
+- Changed data: `log` replaces `sent`, and every deadline has an `id`. The check names the files that must change.
+
 ## 0.12.0 (2026-12-28)
 
 First program that is not a skill. Not reviewed by the architect yet.

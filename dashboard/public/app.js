@@ -1,180 +1,112 @@
-// The page. It draws the whole view from the state of the server and writes back one small change at a time.
+// The page: draws the view of the address, and turns clicks into changes.
+import { app, create, doc, load, projects, remove, save } from './state.js';
+import { change, openForm, shutForm, submitForm } from './forms.js';
+import { viewPapers, viewPhases, viewProject, viewProjects, viewTasks } from './views.js';
+import { ITEMS, STATES, e, today } from './format.js';
+
 const $ = s => document.querySelector(s), main = $('#main'), titleBox = $('#title'), foot = $('#foot'), toast = $('#toast');
-const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const VIEWS = { projects: viewProjects, tasks: viewTasks, papers: viewPapers, phases: viewPhases };
 
-const STATES = { done: 'Kész', active: 'Folyamatban', waiting: 'Várunk rá', todo: 'Hátravan', na: 'Nem kell', unknown: 'Nem tudjuk' };
-const ITEMS = { received: 'Megvan', requested: 'Kérve, várunk', draft: 'Piszkozat', offer: 'Ajánlat jött', missing: 'Hiányzik', expired: 'Lejárt', na: 'Nem kell' };
-const SKILLS = { candidate: 'jelölt, még nem hagytátok jóvá', progress: 'készül', missing: 'még nincs' };
-const KINDS = { decide: 'Eldönteni', chase: 'Sürgetni', pay: 'Fizetni', do: 'Elvégezni' };
-const SIGNS = { done: '<path d="M3 8.5l3.2 3.2L13 4.8"/>', active: '<circle class="dot" cx="8" cy="8" r="2.6"/>', waiting: '<path d="M5.5 4v8M10.5 4v8"/>', todo: '', na: '<path d="M4 8h8"/>', unknown: '<path d="M5.6 6a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .7-1 1.4M8 12.4v.1"/>' };
-const MONTHS = 'jan. febr. márc. ápr. máj. jún. júl. aug. szept. okt. nov. dec.'.split(' ');
-
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const date = d => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? `${m[1]}.\u00a0${MONTHS[m[2] - 1]}\u00a0${+m[3]}.` : ''; };
-const days = d => Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
-const byOrder = docs => [...docs].sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
-
-let state = null, seen = '', failure = '', changes = 0, undo = null, timer = 0;
-const draft = {};
-const doc = (c, id) => state?.[c].find(d => d.id === id);
-const phases = () => state.phases.map(d => ({ ...d.data, id: d.id }));
-const projects = () => state.projects.map(d => ({ ...d.data, id: d.id }));
-
-/* ---------- server ---------- */
-async function call(method, path, body) {
-  const res = await fetch('/api/' + path, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) });
-  const value = await res.json();
-  if (!res.ok) throw Object.assign(new Error(value.error), { status: res.status });
-  return value;
-}
-async function load() {
-  const before = changes;
-  try {
-    const next = await call('GET', 'state');
-    if (before !== changes) return load(); // a change was saved while this answer was on its way
-    next.phases = byOrder(next.phases); next.projects = byOrder(next.projects);
-    const text = JSON.stringify(next);
-    if (text === seen && !failure) return;
-    seen = text; state = next; failure = '';
-  } catch { failure = 'A dashboard programja nem válaszol. Indítsd el újra, és ez az oldal magától visszajön.'; }
-  render();
-}
-const say = (text, back) => {
-  undo = back || null;
-  toast.firstChild.textContent = text; toast.lastChild.hidden = !back; toast.hidden = false;
-  clearTimeout(timer); timer = setTimeout(() => { toast.hidden = true; }, 8000);
-};
-async function failed(x) {
-  await load();
-  say(x.status === 409 ? 'Közben más is módosította. Most a friss állapotot látod, próbáld újra.' : 'Nem mentődött. Próbáld újra.');
-  render();
-}
-/** One change at a time. `change` gets the newest document and returns [patch, patch that undoes it]. */
-let queue = Promise.resolve();
-function save(c, id, change, message) {
-  return queue = queue.then(async () => {
-    const d = doc(c, id), [patch, back] = change(d.data);
-    const saved = await call('PATCH', `${c}/${id}`, { rev: d.rev, patch });
-    changes++; Object.assign(d, saved); seen = ''; render();
-    say(message, back && (() => save(c, id, now => {
-      if (doc(c, id).rev !== saved.rev) throw Object.assign(new Error('changed'), { status: 409 });
-      return [back, null];
-    }, 'Visszavonva')));
-    return true;
-  }).catch(failed);
-}
-const inList = (key, id, values) => d => [{ [key]: d[key].map(x => x.id === id ? { ...x, ...values } : x) }, { [key]: d[key] }];
-
-/* ---------- pieces ---------- */
-const known = s => STATES[s] ? s : 'unknown';
-const cell = (p, label = '') => `<span class="c ${known(p?.state)}${p?.assumed ? ' q' : ''}"${label ? ` title="${e(label)}"` : ''}><svg viewBox="0 0 16 16" aria-hidden="true">${SIGNS[known(p?.state)]}</svg></span>`;
-const describe = (f, p) => `${f.name}: ${STATES[known(p?.state)]}${p?.assumed ? ' (feltételezés)' : ''}`;
-const strip = p => `<span class="strip" role="img" aria-label="${e(phases().map(f => describe(f, p.phases[f.id])).join(', '))}">${phases().map(f => cell(p.phases[f.id], describe(f, p.phases[f.id]))).join('')}</span>`;
-const guess = '<span class="guess">Feltételezés</span>';
-const due = d => { if (!d) return ''; const n = days(d); return n < 0 ? `<span class="risk">${date(d)}, ${-n} napja esedékes</span>` : n < 4 ? `<span class="risk">${n ? date(d) : 'ma'}</span>` : date(d); };
-const options = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('');
-const area = (id, label, hint, value) => `<label for="${id}">${label}</label><textarea id="${id}" data-draft placeholder="${e(hint)}">${e(draft[id] ?? value ?? '')}</textarea>`;
-const expired = p => (p.items || []).filter(i => i.state === 'expired');
-const task = (s, named) => {
-  const id = `t-${s.p.id}-${s.id}`;
-  return `<li class="task${s.done ? ' x' : ''}"><input type="checkbox" id="${id}" data-a="step" data-p="${s.p.id}" data-i="${e(s.id)}"${s.done ? ' checked' : ''}><div><label for="${id}">${e(s.text)}</label><span class="small quiet">${[named ? `<a href="#p-${s.p.id}">${e(s.p.name)}</a>` : KINDS[s.kind], due(s.due)].filter(Boolean).join(' · ')}</span> ${s.assumed ? guess : ''}</div></li>`;
-};
-
-/* ---------- views: each returns [title, content] ---------- */
-function viewProjects() {
-  const all = projects(), open = all.filter(p => !p.closed), closed = all.filter(p => p.closed);
-  const steps = open.flatMap(p => p.steps || []).filter(s => !s.done), late = open.filter(p => expired(p).length).length;
-  const checked = all.map(p => p.checked || '').sort().at(-1);
-  const row = p => `<a class="row" href="#p-${p.id}"><span><h3>${e(p.name)}</h3><span class="quiet">${e(p.title)}</span>${expired(p).length ? `<span class="risk">Lejárt: ${e(expired(p)[0].name)}</span>` : ''}</span>${strip(p)}<span><b>${e(phases().find(f => f.id === p.phase)?.name || 'Ismeretlen fázis')}</b><span class="small quiet">Kire vár: ${e(p.waiting || 'nincs megadva')}</span></span></a>`;
-  return ['Tervezési projektek', `<div class="wrap"><p class="lead">${open.length} nyitott projekt, ${steps.length} teendő, ebből ${steps.filter(s => s.kind === 'decide').length} döntés.${late ? ` <span class="risk">${late} projektben lejárt irat van.</span>` : ''}${checked ? ` Az iratokat utoljára ekkor néztük át: ${date(checked)}` : ''}</p>
-  <div class="heads" aria-hidden="true"><span></span><span class="strip">${phases().map(f => `<span>${e(f.name)}</span>`).join('')}</span><span></span></div>${open.map(row).join('')}
-  <div class="key">${Object.keys(STATES).map(s => `<span>${cell({ state: s })}${STATES[s]}</span>`).join('')}<span>${cell({ state: 'todo', assumed: true })}Szaggatott: feltételezés</span></div>
-  ${closed.length ? `<h2>Lezárt</h2>${closed.map(row).join('')}` : ''}</div>`];
-}
-function viewTasks() {
-  const all = projects().filter(p => !p.closed).flatMap(p => (p.steps || []).map(s => ({ ...s, p }))), done = all.filter(s => s.done);
-  const groups = Object.keys(KINDS).map(k => [k, all.filter(s => s.kind === k && !s.done).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'))]).filter(([, l]) => l.length);
-  return ['Teendők', `<div class="wrap"><p class="lead">Minden nyitott projekt teendője egy helyen. Pipáld ki, ami megvolt.</p>${groups.map(([k, l]) => `<section><h2>${KINDS[k]}</h2><ul>${l.map(s => task(s, true)).join('')}</ul></section>`).join('') || '<p>Nincs nyitott teendő.</p>'}${done.length ? `<h2>Megvolt</h2><ul>${done.map(s => task(s, true)).join('')}</ul>` : ''}</div>`];
-}
-function viewPhases() {
-  const all = phases(), missing = all.filter(f => (f.skills || []).every(s => s.state === 'missing')).length;
-  return ['Fázisok', `<div class="wrap"><p class="lead">${all.length} fázis. ${all.length - missing} fázishoz van vagy készül skill, ${missing} fázishoz még nincs. A kérdésekre írt válaszból pontosítjuk a fázist.</p>${all.map(f => `<section class="phase"><div><h2>${e(f.name)}</h2><p class="quiet">${e(f.ro)}</p>${f.assumed ? guess : ''}</div>
-  <div class="stack"><p>${e(f.what)}</p><ul class="skills">${(f.skills || []).map(s => `<li><b>${e(s.name)}</b><span class="quiet">${SKILLS[s.state] || ''}</span></li>`).join('')}</ul>
-  <div class="pair"><div><h3>Claude átveheti</h3><p>${e(f.ai)}</p></div><div><h3>Nálatok marad</h3><p>${e(f.human)}</p></div></div>
-  ${f.rule ? `<p><b>Határidő:</b> ${e(f.rule)}</p>` : ''}${f.evidence ? `<p class="small quiet">Honnan tudjuk: ${e(f.evidence)}</p>` : ''}
-  ${f.question ? `<div>${area('q-' + f.id, e(f.question), 'Írd ide röviden, ahogy a valóságban történik', f.answer)}<p class="do"><button type="button" class="main" data-a="answer" data-i="${f.id}">Válasz mentése</button></p></div>` : ''}</div></section>`).join('')}</div>`];
-}
-function viewProject(p) {
-  const sent = p.sent || {}, notes = state.notes.filter(n => n.data.project === p.id).sort((a, b) => (b.data.at || '').localeCompare(a.data.at || ''));
-  const { items = [], deadlines = [], flags = [], steps = [] } = p;
-  const item = i => `<li class="it"><div><h3>${e(i.name)}</h3><p class="${['missing', 'expired'].includes(i.state) ? 'risk' : ''}">${ITEMS[i.state]}${i.date ? (i.state === 'expired' ? ', kiadva ' : ', ') + date(i.date) : ''}</p>${i.note ? `<p>${e(i.note)}</p>` : ''}${i.source ? `<p class="small quiet">Forrás: ${e(i.source)}</p>` : ''}${i.assumed ? guess : ''}</div><div class="act">${i.assumed ? `<button type="button" data-a="confirm" data-p="${p.id}" data-i="${e(i.id)}" aria-label="${e(i.name)}: így van">Így van</button>` : ''}<select id="i-${p.id}-${e(i.id)}" aria-label="${e(i.name)} állapota" data-a="item" data-p="${p.id}" data-i="${e(i.id)}">${options(ITEMS, i.state)}</select></div></li>`;
-  const flag = f => `<li class="task${f.solved ? ' x' : ''}"><input type="checkbox" id="g-${p.id}-${e(f.id)}" data-a="flag" data-p="${p.id}" data-i="${e(f.id)}"${f.solved ? ' checked' : ''}><div><label for="g-${p.id}-${e(f.id)}">${e(f.text)}</label>${f.source ? `<span class="small quiet">Forrás: ${e(f.source)}</span>` : ''}</div></li>`;
-  const phase = f => { const c = p.phases[f.id] || { state: 'unknown' }; return `<div class="ph">${cell(c)}<span>${e(f.name)}${f.id === p.phase ? ' <b>(most itt tart)</b>' : ''}${c.assumed ? '<br><span class="small quiet">feltételezés</span>' : ''}</span><select id="h-${p.id}-${f.id}" aria-label="${e(f.name)} állapota" data-a="phase" data-p="${p.id}" data-i="${f.id}">${options(STATES, c.state)}</select></div>`; };
-  return [p.name, `<div class="on-sand facts"><dl class="wrap"><div><dt>Utoljára kiment</dt><dd>${sent.text ? `${e(sent.text)}<br><span class="small">${e([sent.to, date(sent.date)].filter(Boolean).join(', '))}</span> ${sent.assumed ? guess : ''}` : 'Nincs rögzítve'}</dd></div><div><dt>Kire vár</dt><dd>${e(p.waiting || 'Nincs megadva')}</dd></div><div><dt>Határidők</dt><dd>${deadlines.map(d => `${e(d.text)}: <span class="${d.date && days(d.date) < 0 ? 'risk' : ''}">${date(d.date)}</span> ${d.assumed ? guess : ''}`).join('<br>') || 'Nincs rögzítve'}</dd></div><div><dt>Pénz</dt><dd>${e(p.money || 'Nincs adat')}</dd></div></dl></div>
-  <div class="wrap"><p class="lead">${e(p.headline)}</p><div class="two"><div>
-  ${steps.length ? `<h2>Teendők</h2><ul>${steps.map(s => task({ ...s, p })).join('')}</ul>` : ''}
-  ${items.length ? `<h2>Avizok és tanulmányok</h2><p class="quiet count">Megvan: ${items.filter(i => i.state === 'received').length}, kell: ${items.filter(i => i.state !== 'na').length}.</p><ul>${items.map(item).join('')}</ul>` : ''}
-  ${flags.length ? `<h2>Ellentmondások és kockázatok</h2><ul>${flags.map(flag).join('')}</ul>` : ''}
-  </div><div><h2>Fázisok</h2>${phases().map(phase).join('')}
-  <div class="now"><label for="now-${p.id}">Most itt tart</label><select id="now-${p.id}" data-a="now" data-p="${p.id}">${options(Object.fromEntries(phases().map(f => [f.id, e(f.name)])), p.phase)}</select></div>
-  <p class="do"><button type="button" data-a="close" data-p="${p.id}">${p.closed ? 'Projekt újranyitása' : 'Projekt lezárása'}</button></p>
-  <h2>Megjegyzés vagy javítás</h2>${area('n-' + p.id, 'Mi az, ami nem így van?', 'Például: a vízre már nem várunk, tegnap megjött')}<p class="do"><button type="button" class="main" data-a="note" data-p="${p.id}">Megjegyzés mentése</button></p>
-  <ul>${notes.map(n => `<li><p>${e(n.data.text)}</p><span class="small quiet">${date(n.data.at)}</span> <button type="button" data-a="unnote" data-i="${n.id}">Törlés</button></li>`).join('')}</ul></div></div></div>`,
-  `<a class="back" href="#projects">Vissza a projektekhez</a>`, [p.title, p.kind, p.place, p.number].filter(Boolean).join(' · ')];
+function current() {
+  const hash = location.hash.slice(1), wrap = text => `<div class="wrap"><p class="lead">${text}</p></div>`;
+  if (app.failure) return { title: 'Nincs kapcsolat', body: wrap(app.failure) };
+  if (!app.data) return { title: 'Tervezési projektek', body: wrap('Betöltés…') };
+  if (!app.data.phases.length) return { title: 'Tervezési projektek', body: wrap('Az adatmappában még nincsenek fázisok. Kérd meg Claude-ot, hogy készítse elő a mappát.') };
+  if (hash.startsWith('p-')) {
+    const p = projects().find(x => x.id === hash.slice(2));
+    return p ? viewProject(p) : { title: 'Nincs ilyen projekt', back: true, body: wrap('Lehet, hogy átnevezték vagy törölték.') };
+  }
+  return (VIEWS[hash] || viewProjects)();
 }
 
-function render() {
-  const hash = location.hash.slice(1), project = state && hash.startsWith('p-') && projects().find(p => p.id === hash.slice(2));
-  const name = hash === 'tasks' || hash === 'phases' ? hash : 'projects';
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const [title, content, above = '', below = ''] = failure ? ['Nincs kapcsolat', `<div class="wrap"><p class="lead">${failure}</p></div>`]
-    : !state ? ['Tervezési projektek', '<div class="wrap"><p class="lead">Betöltés…</p></div>']
-    : name === 'tasks' ? viewTasks() : name === 'phases' ? viewPhases() : project ? viewProject(project)
-    : !state.projects.length || !state.phases.length ? ['Tervezési projektek', '<div class="wrap"><p class="lead">Még nincs projekt az adatmappában. Kérd meg Claude-ot, hogy olvassa be a projektek mappáit.</p></div>'] : viewProjects();
-  const broken = !failure && state?.errors.length ? `<div class="wrap"><div class="broken"><p><b>Ezeket a fájlokat nem tudtam elolvasni, ezért hiányoznak az oldalról:</b></p><ul>${state.errors.map(x => `<li class="small">${e(x.file)}: ${e(x.text)}</li>`).join('')}</ul></div></div>` : '';
+app.render = () => {
+  const { title, back, body } = current(), hash = location.hash.slice(1), name = VIEWS[hash] ? hash : 'projects';
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + name ? a.setAttribute('aria-current', back ? 'true' : 'page') : a.removeAttribute('aria-current'));
+  const errors = !app.failure && app.data?.errors.length ? `<div class="wrap"><div class="broken"><p><b>Ezeket a fájlokat nem tudtam elolvasni, ezért hiányoznak az oldalról:</b></p><ul>${app.data.errors.map(x => `<li class="small">${e(x.file)}: ${e(x.text)}</li>`).join('')}</ul></div></div>` : '';
 
-  const active = document.activeElement, id = active?.id, range = active?.tagName === 'TEXTAREA' ? [active.selectionStart, active.selectionEnd] : null;
+  const active = document.activeElement, inside = main.contains(active), id = active?.id, typing = inside && active.matches('textarea,input[type=text]'), range = typing ? [active.selectionStart, active.selectionEnd] : null;
   document.title = `${title} | Mikado`;
-  titleBox.innerHTML = `${above}${below ? `<p>${e(below)}</p>` : ''}<h1>${e(title)}</h1>`;
-  main.innerHTML = broken + content;
-  foot.innerHTML = !state ? '' : state.sample ? '<p>Kitalált mintaprojektek. Kipróbálhatsz mindent: a módosítások a program leállításakor eltűnnek.</p>' : `<p>Az adatok csak ezen a gépen vannak: ${e(state.folder)}</p>`;
-  const again = id && main.contains(document.getElementById(id)) && document.getElementById(id);
+  titleBox.innerHTML = `${back ? '<a class="back" href="#projects">Vissza a projektekhez</a>' : ''}<h1 tabindex="-1">${e(title)}</h1>`;
+  main.innerHTML = errors + body;
+  foot.innerHTML = !app.data ? '' : app.data.sample ? '<p>Kitalált mintaprojektek. Kipróbálhatsz mindent: a módosítások a program leállításakor eltűnnek.</p>' : `<p>Az adatok csak ezen a gépen vannak: ${e(app.data.folder)}</p>`;
+  if (!inside) return;
+  const again = id && document.getElementById(id);
   if (again) { again.focus({ preventScroll: true }); if (range) again.setSelectionRange(...range); }
-}
+  // The control may be gone, or folded away with a finished line.
+  if (document.activeElement !== again || !again) main.focus({ preventScroll: true });
+};
+
+let undo = null, timer = 0;
+const hide = () => { toast.hidden = true; undo = null; };
+const wait = () => { clearTimeout(timer); timer = setTimeout(hide, 8000); };
+app.say = (text, back) => { undo = back || null; toast.firstElementChild.textContent = text; toast.lastElementChild.hidden = !back; toast.hidden = false; wait(); };
+for (const x of ['pointerenter', 'focusin']) toast.addEventListener(x, () => clearTimeout(timer));
+for (const x of ['pointerleave', 'focusout']) toast.addEventListener(x, wait);
+toast.lastElementChild.addEventListener('click', () => { const back = undo; hide(); back?.(); });
 
 /* ---------- actions ---------- */
-function act(t) {
-  const { a, p, i } = t.dataset, value = t.value, on = t.checked;
-  if (a === 'step') save('projects', p, inList('steps', i, { done: on }), on ? 'Kipipálva' : 'Újra nyitott');
-  if (a === 'flag') save('projects', p, inList('flags', i, { solved: on }), on ? 'Megoldva' : 'Újra nyitott');
-  if (a === 'item') save('projects', p, inList('items', i, { state: value, assumed: false, date: today() }), 'Mentve: ' + ITEMS[value]);
-  if (a === 'confirm') save('projects', p, inList('items', i, { assumed: false }), 'Megerősítve');
-  if (a === 'phase') save('projects', p, d => [{ phases: { [i]: { state: value, assumed: false } } }, { phases: { [i]: d.phases[i] || { state: 'unknown', assumed: false } } }], 'Mentve: ' + STATES[value]);
-  if (a === 'now') save('projects', p, d => [{ phase: value }, { phase: d.phase }], 'Mentve');
-  if (a === 'close') save('projects', p, d => [{ closed: !d.closed }, { closed: !!d.closed }], doc('projects', p).data.closed ? 'Újranyitva' : 'Lezárva');
-  if (a === 'answer') {
+const inList = (key, id, values) => d => [{ [key]: d[key].map(x => x.id === id ? { ...x, ...values } : x) }, { [key]: d[key] }];
+const DATED = ['received', 'requested', 'draft', 'offer'];
+const actions = {
+  step: (t, p, i) => save('projects', p, inList('steps', i, { done: t.checked, doneAt: t.checked ? today() : '' }), t.checked ? 'Kipipálva' : 'Újra nyitott'),
+  flag: (t, p, i) => save('projects', p, inList('flags', i, { solved: t.checked }), t.checked ? 'Megoldva' : 'Újra nyitott'),
+  // A new state gets today's date, and the log keeps when it changed. An expired paper keeps the day it was issued.
+  item: (t, p, i) => { const state = t.value; return save('projects', p, d => {
+    const old = d.items.find(x => x.id === i), log = d.log || [];
+    return [{ items: d.items.map(x => x.id === i ? { ...x, state, assumed: false, date: DATED.includes(state) ? today() : state === 'expired' ? x.date : '' } : x), log: [change(d, `${old.name}: ${ITEMS[state]}`), ...log] }, { items: d.items, log }];
+  }, 'Mentve: ' + ITEMS[state]); },
+  confirm: (t, p, i) => save('projects', p, inList('items', i, { assumed: false }), 'Megerősítve'),
+  phase: (t, p, i) => { const state = t.value; return save('projects', p, d => [{ phases: { [i]: { state, assumed: false } } }, { phases: { [i]: d.phases[i] || { state: 'unknown', assumed: false } } }], 'Mentve: ' + STATES[state]); },
+  phaseok: (t, p, i) => save('projects', p, d => [{ phases: { [i]: { assumed: false } } }, { phases: { [i]: { assumed: true } } }], 'Megerősítve'),
+  phaseall: (t, p) => save('projects', p, d => { const all = v => ({ phases: Object.fromEntries(Object.entries(d.phases).filter(([, x]) => x.assumed).map(([k]) => [k, { assumed: v }])) }); return [all(false), all(true)]; }, 'Megerősítve'),
+  now: (t, p) => { const phase = t.value; return save('projects', p, d => [{ phase }, { phase: d.phase }], 'Mentve'); },
+  close: (t, p) => save('projects', p, d => { const log = d.log || []; return [{ closed: !d.closed, log: [change(d, d.closed ? 'Projekt újranyitva' : 'Projekt lezárva'), ...log] }, { closed: !!d.closed, log }]; }, doc('projects', p).data.closed ? 'Újranyitva' : 'Lezárva'),
+  answer: async (t, p, i) => {
     const key = 'q-' + i, text = document.getElementById(key).value.trim();
-    if (text === (doc('phases', i).data.answer || '')) return say('Nincs új szöveg');
-    save('phases', i, d => [{ answer: text }, { answer: d.answer || '' }], 'Válasz mentve').then(ok => { if (ok) { delete draft[key]; render(); } });
-  }
-  if (a === 'note') {
+    if (text === (doc('phases', i).data.answer || '')) return app.say('Nincs új szöveg');
+    if (await save('phases', i, d => [{ answer: text }, { answer: d.answer || '' }], 'Válasz mentve') && app.draft[key]?.trim() === text) delete app.draft[key];
+  },
+  note: async (t, p) => {
     const key = 'n-' + p, text = document.getElementById(key).value.trim();
-    if (!text) return say('Előbb írj be valamit');
-    call('POST', 'notes', { project: p, text, at: today() }).then(async () => { changes++; delete draft[key]; await load(); render(); say('Megjegyzés mentve'); }, failed);
-  }
-  if (a === 'unnote') {
-    const { data } = doc('notes', i);
-    call('DELETE', 'notes/' + i).then(async () => { changes++; await load(); say('Törölve', () => call('POST', 'notes', data).then(load, failed)); }, failed);
-  }
-}
-main.addEventListener('click', x => { const b = x.target.closest('button[data-a]'); if (b) act(b); });
+    if (!text) { app.say('Előbb írj be valamit'); return document.getElementById(key).focus(); }
+    t.disabled = true;
+    delete app.draft[key];
+    if (!await create('notes', { project: p, text, at: today() }, 'Megjegyzés mentve')) { app.draft[key] = text; app.render(); }
+  },
+  unnote: (t, p, i) => remove('notes', i, 'Törölve', true),
+};
+const act = t => actions[t.dataset.a]?.(t, t.dataset.p, t.dataset.i);
+
+main.addEventListener('click', x => {
+  const b = x.target.closest('button');
+  if (!b) return;
+  if (b.dataset.open) openForm(b.dataset.open);
+  else if (b.dataset.shut) shutForm(b.dataset.shut);
+  else if ('delete' in b.dataset) submitForm(b.form, true);
+  else if (b.dataset.a) act(b);
+});
+main.addEventListener('submit', x => { x.preventDefault(); submitForm(x.target); });
+main.addEventListener('keydown', x => { const f = x.key === 'Escape' && x.target.closest('form'); if (f) shutForm(f.id); });
 main.addEventListener('change', x => { if (x.target.matches('select[data-a],input[data-a]')) act(x.target); });
-main.addEventListener('input', x => { if (x.target.matches('[data-draft]')) draft[x.target.id] = x.target.value; });
-toast.lastChild.addEventListener('click', () => { const back = undo; toast.hidden = true; undo = null; back?.(); });
+main.addEventListener('input', x => { const t = x.target; if ('draft' in t.dataset) app.draft[t.id] = t.type === 'checkbox' ? t.checked : t.value; });
+main.addEventListener('toggle', x => { app.details[x.target.open ? 'add' : 'delete'](x.target.id); }, true);
 $('.skip').addEventListener('click', x => { x.preventDefault(); main.focus(); });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+// Going back from a project returns to the same place of the list; every other step starts at the top.
+const places = {};
+let here = location.hash;
+addEventListener('hashchange', () => {
+  places[here] = scrollY;
+  const back = here.startsWith('#p-') && !location.hash.startsWith('#p-');
+  here = location.hash;
+  app.render();
+  $('h1').focus({ preventScroll: true });
+  scrollTo(0, back ? places[here] || 0 : 0);
+});
 
 const events = new EventSource('/api/events');
-events.onopen = events.onmessage = load;
-events.onerror = load;
+events.onopen = events.onmessage = events.onerror = load;
+// The words "today" and "3 days" must not stay from yesterday on a page left open.
+let day = today();
+setInterval(() => { if (day !== today()) { day = today(); app.render(); } }, 60000);
 load();

@@ -7,12 +7,6 @@
  "kind": "Teljes tervezés",
  "phase": "intake",
  "headline": "Megvolt az első helyszíni látogatás. A kézi skiccből két méret hiányzik.",
- "sent": {
-  "text": "Kérdéslista a hiányzó méretekről",
-  "to": "Ügyfél",
-  "date": "@-2",
-  "assumed": false
- },
  "waiting": "ügyfél, két méret",
  "phases": {
   "intake": {
@@ -77,6 +71,16 @@
  ],
  "flags": [],
  "deadlines": [],
+ "log": [
+  {
+   "id": "l1",
+   "dir": "out",
+   "text": "Kérdéslista a hiányzó méretekről",
+   "who": "Ügyfél",
+   "date": "@-2",
+   "assumed": false
+  }
+ ],
  "money": "",
  "closed": false,
  "checked": "@-1"

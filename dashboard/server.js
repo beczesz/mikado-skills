@@ -61,7 +61,7 @@ export function createApp({ store, sample, dataDir }) {
         let result;
         if (req.method === 'PATCH' && id) { const b = await body(req); result = await store.update(collection, id, b.rev, b.patch); }
         else if (req.method === 'POST' && collection && !id) result = await store.create(collection, await body(req));
-        else if (req.method === 'DELETE' && id) { await store.remove(collection, id); result = {}; }
+        else if (req.method === 'DELETE' && id) { const b = await body(req); await store.remove(collection, id, b.rev); result = {}; }
         else throw new StoreError(404, 'Not found');
         send(res, 200, result);
         return tell();
@@ -110,19 +110,26 @@ async function main() {
     return;
   }
 
+  if (dataDir) await store.backup();
   const port = Number(values.port || process.env.PORT || local.port || 4321);
+  const show = url => {
+    const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+    spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+  };
   const server = createApp({ store, sample: !dataDir, dataDir });
-  server.on('error', e => {
+  server.on('error', async e => {
+    // Started a second time by a double click: show the one that already runs, if it shows the same data.
+    if (e.code === 'EADDRINUSE' && values.open) {
+      const url = `http://localhost:${port}`, other = await fetch(`${url}/api/state`).then(r => r.json()).catch(() => null);
+      if (other?.projects && other.sample === !dataDir && (!dataDir || other.folder === dataDir.replace(homedir(), '~'))) { console.log(`Already running: ${url}`); show(url); process.exit(0); }
+    }
     console.error(e.code === 'EADDRINUSE' ? `Port ${port} is taken. Maybe the dashboard already runs: http://localhost:${port}. Another port: --port 4322` : e.message);
     process.exit(1);
   });
   server.listen(port, '127.0.0.1', () => {
     const url = `http://localhost:${port}`;
     console.log(`Mikado dashboard: ${url}\nData: ${dataDir || 'invented sample, changes are not saved'}\nStop: Ctrl+C`);
-    if (values.open) {
-      const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
-      spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
-    }
+    if (values.open) show(url);
   });
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(e => { console.error(e.message); process.exit(1); });

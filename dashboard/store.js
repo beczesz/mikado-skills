@@ -1,7 +1,7 @@
 // File store: one JSON file per document, in <data>/{phases,projects,notes}/<id>.json.
 // People edit through the page, Claude edits the files; both are safe because every write checks the revision it started from.
 import { createHash, randomUUID } from 'node:crypto';
-import { appendFile, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { access, appendFile, cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export const COLLECTIONS = ['phases', 'projects', 'notes'];
@@ -9,6 +9,7 @@ const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 export const PHASE_STATES = ['done', 'active', 'waiting', 'todo', 'na', 'unknown'];
 export const ITEM_STATES = ['received', 'requested', 'draft', 'offer', 'missing', 'expired', 'na'];
 export const STEP_KINDS = ['decide', 'chase', 'pay', 'do'];
+export const LOG_KINDS = ['out', 'in', 'change'];
 
 export class StoreError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -32,7 +33,7 @@ export function problems(collection, doc) {
   text(doc, 'phase');
   if (!isObject(doc.phases)) out.push('phases is missing');
   else for (const [id, p] of Object.entries(doc.phases)) if (!PHASE_STATES.includes(p?.state)) out.push(`phases.${id}.state is not known: ${p?.state}`);
-  const lists = { items: ['name', ITEM_STATES, 'state'], steps: ['text', STEP_KINDS, 'kind'], flags: ['text'], deadlines: ['text'] };
+  const lists = { items: ['name', ITEM_STATES, 'state'], steps: ['text', STEP_KINDS, 'kind'], flags: ['text'], deadlines: ['text'], log: ['text', LOG_KINDS, 'dir'] };
   for (const [key, [label, allowed, field]] of Object.entries(lists)) {
     if (doc[key] === undefined) continue;
     if (!Array.isArray(doc[key])) { out.push(`${key} is not a list`); continue; }
@@ -41,12 +42,14 @@ export function problems(collection, doc) {
       const where = `${key}[${i}].`;
       if (!isObject(x)) { out.push(`${key}[${i}] is not an object`); return; }
       text(x, label, where);
-      if (key !== 'deadlines') { text(x, 'id', where); if (seen.has(x.id)) out.push(`${where}id is used twice`); seen.add(x.id); }
+      text(x, 'id', where);
+      if (seen.has(x.id)) out.push(`${where}id is used twice`);
+      seen.add(x.id);
       if (allowed && !allowed.includes(x[field])) out.push(`${where}${field} is not known: ${x[field]}`);
       for (const d of ['date', 'due']) if (!isDate(x[d])) out.push(`${where}${d} is not a date (YYYY-MM-DD)`);
     });
   }
-  if (doc.sent !== undefined && (!isObject(doc.sent) || !isDate(doc.sent.date))) out.push('sent is not correct');
+  if (doc.sent !== undefined) out.push('sent is not used any more: write it to log with dir "out"');
   return out;
 }
 
@@ -76,6 +79,16 @@ const refuse = (collection, doc) => {
   const p = problems(collection, doc);
   if (p.length) throw new StoreError(422, p.join('; '));
 };
+
+/** A new project gets a readable file name from its name: "Kovács ház" -> kovacs-haz, kovacs-haz-2. */
+export function slug(name, taken = []) {
+  const base = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-$/, '') || 'project';
+  let id = base;
+  for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
+  return id;
+}
+const CREATED_HERE = ['notes', 'projects'];
+const canCreate = c => { if (!CREATED_HERE.includes(c)) throw new StoreError(404, 'Phases are created in the files only'); };
 
 /** Reads every document. A broken file is reported, the others still load. */
 async function readFolder(dir, prepare = doc => doc) {
@@ -114,9 +127,20 @@ export function fileStore(dir) {
     await rename(tmp, path(c, id));
     return { id, rev: revision(text), data: doc };
   };
+  /** One copy of all documents a day, taken before the first change of the day. */
+  const backup = async () => {
+    const day = localDate(new Date()), target = join(dir, 'backups', day), tmp = `${target}.tmp`;
+    try { await access(target); return; } catch { /* not yet today */ }
+    await rm(tmp, { recursive: true, force: true });
+    await mkdir(tmp, { recursive: true });
+    for (const c of COLLECTIONS) await cp(join(dir, c), join(tmp, c), { recursive: true }).catch(e => { if (e.code !== 'ENOENT') throw e; });
+    await rename(tmp, target);
+  };
+  const change = job => inTurn(async () => { await backup(); return job(); });
   return {
     readAll: () => readFolder(dir),
-    update: (c, id, rev, patch) => inTurn(async () => {
+    backup: () => inTurn(backup),
+    update: (c, id, rev, patch) => change(async () => {
       check(c, id);
       if (!isObject(patch)) throw new StoreError(400, 'The change is not an object');
       const { text, doc } = await load(c, id);
@@ -126,19 +150,23 @@ export function fileStore(dir) {
       await log('update', c, id, doc);
       return put(c, id, next);
     }),
-    create: (c, doc) => inTurn(async () => {
-      if (c !== 'notes') throw new StoreError(404, 'Only notes can be created here');
+    create: (c, doc) => change(async () => {
+      canCreate(c);
       refuse(c, doc);
-      const id = randomUUID();
+      await mkdir(join(dir, c), { recursive: true });
+      const id = c === 'notes' ? randomUUID() : slug(doc.name, (await readdir(join(dir, c))).map(f => f.replace(/\.json$/, '')));
       await log('create', c, id, null);
       return put(c, id, doc);
     }),
-    remove: (c, id) => inTurn(async () => {
+    /** Nothing is erased: the file moves to trash/. */
+    remove: (c, id, rev) => change(async () => {
       check(c, id);
-      if (c !== 'notes') throw new StoreError(404, 'Only notes can be deleted here');
-      const { doc } = await load(c, id);
+      canCreate(c);
+      const { text, doc } = await load(c, id);
+      if (revision(text) !== rev) throw new StoreError(409, 'The document changed in the meantime');
       await log('delete', c, id, doc);
-      await unlink(path(c, id));
+      await mkdir(join(dir, 'trash'), { recursive: true });
+      await rename(path(c, id), join(dir, 'trash', `${c}-${id}-${Date.now()}.json`));
     }),
   };
 }
@@ -159,15 +187,17 @@ export async function sampleStore(dir) {
       return Object.assign(d, { data: next, rev: revision(JSON.stringify(next) + d.rev) });
     },
     create: async (c, doc) => {
-      if (c !== 'notes') throw new StoreError(404, 'Only notes can be created here');
+      canCreate(c);
       refuse(c, doc);
-      const d = { id: randomUUID(), rev: revision(JSON.stringify(doc)), data: doc };
-      state.notes.push(d);
+      const d = { id: c === 'notes' ? randomUUID() : slug(doc.name, state[c].map(x => x.id)), rev: revision(JSON.stringify(doc)), data: doc };
+      state[c].push(d);
       return d;
     },
-    remove: async (c, id) => {
-      if (c !== 'notes') throw new StoreError(404, 'Only notes can be deleted here');
-      state.notes.splice(state.notes.indexOf(find(c, id)), 1);
+    remove: async (c, id, rev) => {
+      const d = find(c, id);
+      canCreate(c);
+      if (d.rev !== rev) throw new StoreError(409, 'The document changed in the meantime');
+      state[c].splice(state[c].indexOf(d), 1);
     },
   };
 }

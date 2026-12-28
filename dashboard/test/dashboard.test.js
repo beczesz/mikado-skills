@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkDataFolder, createApp } from '../server.js';
-import { fileStore, localDate, merge, problems, resolveDates, sampleStore } from '../store.js';
+import { fileStore, localDate, merge, problems, resolveDates, sampleStore, slug } from '../store.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), SAMPLE = join(ROOT, 'sample-data'), ID = 'sample-orchard-house';
 let dir, server, base;
@@ -50,12 +50,27 @@ test('a wrong value is refused and the file stays', async () => {
   assert.equal((await api('PATCH', `projects/${ID}`, { rev: p.rev, patch: { phases: { cu: { state: 'maybe' } } } })).status, 422);
   assert.equal((await project()).rev, p.rev);
 });
-test('notes can be added and deleted, projects cannot be deleted', async () => {
+test('notes can be added and deleted, phases cannot be deleted', async () => {
   const n = await (await api('POST', 'notes', { project: ID, text: '<b>a</b>', at: '2026-01-01' })).json();
   assert.equal((await state()).notes.length, 1);
-  assert.equal((await api('DELETE', 'notes/' + n.id)).status, 200);
+  assert.equal((await api('DELETE', 'notes/' + n.id, { rev: 'old' })).status, 409);
+  assert.equal((await api('DELETE', 'notes/' + n.id, { rev: n.rev })).status, 200);
   assert.equal((await state()).notes.length, 0);
-  assert.equal((await api('DELETE', 'projects/' + ID)).status, 404);
+  assert.equal((await api('DELETE', 'phases/cu', { rev: (await state()).phases.find(f => f.id === 'cu').rev })).status, 404);
+});
+test('a new project gets a readable file name, and a deleted one goes to the trash folder', async () => {
+  const p = { name: 'Őri Új háza', phase: 'intake', phases: { intake: { state: 'active' } } };
+  const a = await (await api('POST', 'projects', p)).json(), b = await (await api('POST', 'projects', p)).json();
+  assert.deepEqual([a.id, b.id], ['ori-uj-haza', 'ori-uj-haza-2']);
+  assert.equal((await api('POST', 'projects', { name: '' })).status, 422);
+  for (const x of [a, b]) assert.equal((await api('DELETE', 'projects/' + x.id, { rev: x.rev })).status, 200);
+  assert.equal((await readdir(join(dir, 'trash'))).filter(f => f.startsWith('projects-ori-uj-haza')).length, 2);
+  assert.equal(slug('***'), 'project');
+});
+test('the first change of the day is preceded by a copy of everything', async () => {
+  const day = join(dir, 'backups', localDate(new Date()));
+  const copy = JSON.parse(await readFile(join(day, 'projects', ID + '.json'), 'utf8'));
+  assert.equal(copy.phases.avize.state, 'waiting'); assert.equal((await readdir(join(day, 'phases'))).length, 12);
 });
 test('a broken file is reported and the others still load', async () => {
   await writeFile(join(dir, 'projects', 'broken.json'), '{');
@@ -89,4 +104,5 @@ test('merge replaces lists and keeps the prototype clean', () => {
   assert.deepEqual(merge({ a: { b: 1, c: [1, 2] } }, { a: { c: [3] } }), { a: { b: 1, c: [3] } });
   merge({}, JSON.parse('{"__proto__":{"bad":1}}')); assert.equal({}.bad, undefined);
   assert.ok(problems('projects', { name: 'a', phase: 'cu', phases: {}, steps: [{ id: 's1', text: 'x', kind: 'do', due: '2026-13-45' }] }).length);
+  assert.match(problems('projects', { name: 'a', phase: 'cu', phases: {}, sent: {} }).join(), /log/);
 });

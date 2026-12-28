@@ -7,12 +7,6 @@
  "kind": "Felújítás",
  "phase": "site",
  "headline": "Elkészült, az irattár rendben.",
- "sent": {
-  "text": "Átadási jegyzőkönyv",
-  "to": "Ügyfél",
-  "date": "@-210",
-  "assumed": false
- },
  "waiting": "senkire",
  "phases": {
   "intake": {
@@ -68,6 +62,16 @@
  "steps": [],
  "flags": [],
  "deadlines": [],
+ "log": [
+  {
+   "id": "l1",
+   "dir": "out",
+   "text": "Átadási jegyzőkönyv",
+   "who": "Ügyfél",
+   "date": "@-210",
+   "assumed": false
+  }
+ ],
  "money": "Kifizetve",
  "closed": true,
  "checked": "@-1"

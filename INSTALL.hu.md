@@ -127,6 +127,8 @@ Megnyílik a <http://localhost:4321> oldal. A mintában tett módosítások a pr
 
 Ezután `npm start`, vagy Macen dupla kattintás a `start.command` fájlra. Az oldalon tett módosítás rögtön a mappába kerül, és ha a Claude ír a mappába, az oldal magától frissül. Az oldal csak ezen a gépen nyílik meg, telefonról nem.
 
+**Mit tudsz rajta:** új projektet, teendőt, iratot és határidőt felvenni, átírni és törölni; a naplóba beírni, mi ment ki és mi jött be; egy helyen látni minden avizt, és hogy hány napja vártok rá. Ami szaggatott keretben van, azt a Claude csak feltételezi: egy kattintással megerősítheted. A program naponta másolatot tesz az adatokról az adatmappa `backups` részébe.
+
 ## Jó tudni
 
 - A Claude a kiolvasott projektadatokat feldolgozza, ezért azok eljutnak az AI-szolgáltatóhoz. Ügyfél projektjénél ezt vedd figyelembe.

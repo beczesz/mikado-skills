@@ -7,12 +7,6 @@
  "kind": "Teljes tervezés",
  "phase": "avize",
  "headline": "A víz megjött, az áram és a gáz még hiányzik. Az áramszolgáltató válasza nélkül nem adható be az engedélykérelem.",
- "sent": {
-  "text": "Kérelem az áramszolgáltatónak",
-  "to": "Áramszolgáltató",
-  "date": "@-19",
-  "assumed": false
- },
  "waiting": "áramszolgáltató",
  "phases": {
   "intake": {
@@ -152,8 +146,68 @@
  ],
  "deadlines": [
   {
+   "id": "d1",
    "text": "Az urbanisztikai bizonylat lejár",
    "date": "@+225",
+   "assumed": false,
+   "renew": true
+  }
+ ],
+ "log": [
+  {
+   "id": "l1",
+   "dir": "out",
+   "text": "Kérelem az áramszolgáltatónak",
+   "who": "Áramszolgáltató",
+   "date": "@-19",
+   "assumed": false
+  },
+  {
+   "id": "l2",
+   "dir": "in",
+   "text": "Víz és csatorna aviz",
+   "who": "Vízmű",
+   "date": "@-30",
+   "assumed": false
+  },
+  {
+   "id": "l3",
+   "dir": "out",
+   "text": "Kérelem a vízműnek",
+   "who": "Vízmű",
+   "date": "@-44",
+   "assumed": false
+  },
+  {
+   "id": "l4",
+   "dir": "in",
+   "text": "Geotechnikai tanulmány",
+   "who": "Geotechnikus",
+   "date": "@-75",
+   "assumed": false
+  },
+  {
+   "id": "l5",
+   "dir": "out",
+   "text": "Elfogadott változat, aláírásra",
+   "who": "Ügyfél",
+   "date": "@-120",
+   "assumed": false
+  },
+  {
+   "id": "l6",
+   "dir": "in",
+   "text": "Urbanisztikai bizonylat",
+   "who": "Polgármesteri hivatal",
+   "date": "@-140",
+   "assumed": false
+  },
+  {
+   "id": "l7",
+   "dir": "out",
+   "text": "Kérelem az urbanisztikai bizonylatra",
+   "who": "Polgármesteri hivatal",
+   "date": "@-152",
    "assumed": false
   }
  ],

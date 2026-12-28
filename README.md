@@ -14,7 +14,7 @@ And one program:
 
 | Program | What it does |
 |---|---|
-| [dashboard](dashboard/README.md) | A status board in the browser for all running projects: where each one stands in twelve phases, what is waited for, which permit is missing or expired. It runs on your own computer (Node.js 20 or newer, no packages) and has invented sample projects to try. First version, the phases are not reviewed by the architect yet. |
+| [dashboard](dashboard/README.md) | A status board in the browser for all running projects: where each one stands in twelve phases, what is waited for, which permit is missing or expired, what went out and came in. Everything can be edited on the page. It runs on your own computer (Node.js 20 or newer, no packages) and has invented sample projects to try. First version, the phases are not reviewed by the architect yet. |
 
 **Magyar telepítési leírás: [INSTALL.hu.md](INSTALL.hu.md)**
 

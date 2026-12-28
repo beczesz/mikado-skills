@@ -1,6 +1,6 @@
 {
   "name": "mikado-dashboard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Local status board for the projects of a small architecture office",
   "type": "module",
