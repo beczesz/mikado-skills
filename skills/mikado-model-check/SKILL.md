@@ -1,13 +1,13 @@
 ---
 name: mikado-model-check
-description: "Csak olvasó Archicad-ellenőrzés: a megnyitott modell és tervcsomag átnézése 36 szabállyal (besorolás, falak adatai, helyiségek, nyílások, kettőzött elemek, üres vagy rossz tervlap, hiányzó homlokzat, metszetlap vagy törvényben kért lap, eltérő pecsétszöveg, román lépcső- és helyiségméretek), magyar jelentéssel. Tartalmazza a Mikado tervlap- és metszetrajzolási módszerét, azt, hogy melyik rajzon mi legyen, és mit kér a 169/2026-os törvény a plan de situație és a plan de încadrare lapon. Akkor használd, amikor valaki Archicad-tervet, modellt vagy tervcsomagot akar ellenőriztetni, például: nézd át a tervet, mi kell a plan de situație lapra, auditáld a modellt, mi hiányzik a tervcsomagból, ellenőrizd kiadás előtt, check the Archicad model."
+description: "Csak olvasó Archicad-ellenőrzés: a megnyitott modell és tervcsomag átnézése 38 szabállyal (besorolás, falak adatai, helyiségek, nyílások, kettőzött elemek, üres vagy rossz tervlap, hiányzó homlokzat, metszetlap vagy törvényben kért lap, eltérő pecsétszöveg, román lépcső- és helyiségméretek), magyar jelentéssel. Tartalmazza a Mikado tervlap- és metszetrajzolási módszerét, azt, hogy melyik rajzon mi legyen, és mit kér a 169/2026-os törvény a plan de situație és a plan de încadrare lapon. Akkor használd, amikor valaki Archicad-tervet, modellt vagy tervcsomagot akar ellenőriztetni, például: nézd át a tervet, mi kell a plan de situație lapra, auditáld a modellt, mi hiányzik a tervcsomagból, ellenőrizd kiadás előtt, check the Archicad model."
 ---
 
 # Mikado model check
 
 Checks the project that is open in Archicad and writes a report in Hungarian. It lists deviations. It never says that a design complies.
 
-In your first line say which version runs: `mikado-model-check v0.6.0`.
+In your first line say which version runs: `mikado-model-check v0.7.0`.
 
 ## Fixed limits
 
@@ -27,7 +27,8 @@ In your first line say which version runs: `mikado-model-check v0.6.0`.
 python3 -B "${CLAUDE_SKILL_DIR}/model_check.py" run --out ~/Documents/archicad-check/<project>
 ```
 
-   - Survey and proposal side by side in one file (the normal case here): add `--split-y <y>` (survey below that line, proposal above) or `--split-x <x>` (survey left of it, proposal right). Room limits then apply to the proposal only. Room numbers that repeat in every room (M11) are the sign that this is missing.
+   - Survey and proposal side by side in one file (the normal case here): add `--split-y=<y>` (survey below that line, proposal above) or `--split-x=<x>` (survey left of it, proposal right), and `--swap` when the survey is on the other side. Room limits then apply to the proposal only. **Run once without it: the last lines give a `hint` with the right option.** Look at the plan before you use it.
+   - M19 names a separate building with no pair. If the architect says it is left over from an earlier project, run again with `--without=x0,y0,x1,y1`: all other results are then cleaner.
    - A second open Archicad answers on another port: add `--port <number>`. The default is 19723.
    - Error 4001 or „not reachable": Archicad is busy or a dialog is open. Wait a few seconds, try once more, then ask.
 3. Read `report.md` and `findings.json`. **Before you call something a defect**, look at one flagged element by a second route (another property, the plan, a picture). This is required when a rule flags every element.
@@ -51,11 +52,13 @@ python3 -B "${CLAUDE_SKILL_DIR}/model_check.py" run --out ~/Documents/archicad-c
 
 - **S01-S13 sheets:** empty sheet, sheet title against the real source of the drawing, missing facade, sheet numbers, manual update, saved drawing with no sheet, survey sheet without a proposal pair, out-of-date view name, section without a sheet, missing sheet that the law asks for, misspelled sheet title, empty Project Info, geographic place left at its start value.
 - **N01-N05 Romanian limits:** stair width, riser, 2h + l, room and kitchen area, clear height between slabs.
-- **M01-M18 model:** ID, classification (it picks the system that is really used), wrong class for doors and windows, wall position, structural function and fire rating, hand-drawn zones, two area values, zero area, zone height, room numbers, overlapping zones, name spelling, very short walls, openings outside the wall, overlapping openings, small wall gaps, duplicates.
+- **M01-M20 model:** ID, classification (it picks the system that is really used), wrong class for doors and windows, wall position, structural function and fire rating, hand-drawn zones, two area values, zero area, zone height, room numbers, overlapping zones, name spelling, very short walls, openings outside the wall, overlapping openings, small wall gaps, duplicates, a separate building with no pair, walls and slabs of an air material.
 
 Unclassified doors and windows (M02) are a question, not a defect: existing and altered joinery seems to be left out of the tables this way. A bare wall opening belongs in „Empty Opening" (M03).
 
 Manual update (S05) is the normal setting in the Mikado files, so it always gives a hit. The useful question is which sheets change when they are updated: see „Trial update" in the sheet method.
+
+M20: the office uses the material „Air Space" for brick walls, probably because its cut fill looks right. So every project gives a hit. It matters when quantities or an IFC are needed. Tell it once, and propose a brick material with the same fill.
 
 S10 reads titles only: a sheet with the right name can still lack mandatory content. S13 is about the model; the law asks for these data on the drawing. One view used on both the existing and the proposed site plan is normal: the worksheet holds both versions and each sheet crops its own.
 

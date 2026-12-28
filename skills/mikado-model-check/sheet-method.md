@@ -1,6 +1,6 @@
 # Mikado sheet method
 
-Read from the Layout Books of two projects made from one template, and from the exported sheets of four (26 to 34 sheets each, 2026). „Seen" was read in the files. „Inferred" is a conclusion that the architect has not confirmed yet. Check both on the next project.
+Read from the Layout Books of four projects made from one template, and from the exported sheets of four (26 to 34 sheets each, 2026). „Seen" was read in the files. „Inferred" is a conclusion that the architect has not confirmed yet. Check both on the next project.
 
 What each drawing must contain: [drawing-components.md](drawing-components.md). Location and site plan with the law: [site-plan-law.md](site-plan-law.md). Folders and template: [folder-template.md](folder-template.md).
 

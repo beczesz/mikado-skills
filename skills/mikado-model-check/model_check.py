@@ -13,7 +13,7 @@ import argparse, collections, datetime, difflib, json, math, os, re, sys, unicod
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAPIR_READ = {"GetProjectInfo", "GetAddOnVersion", "GetStories", "GetElementsByType", "GetDetailsOfElements",
               "GetClassificationsOfElements", "GetAllProperties", "GetPropertyValuesOfElements", "GetDatabases", "GetCurrentWindowType",
-              "GetProjectInfoFields", "GetGeoLocation"}
+              "GetProjectInfoFields", "GetGeoLocation", "GetAttributesByType"}
 # API.GetPropertyValuesOfElements is left out on purpose: an empty list crashed Archicad 30.0.0.
 API_READ = {"GetAllClassificationSystems", "GetAllClassificationsInSystem", "GetNavigatorItemTree"}
 TYPES = ["Wall", "Column", "Beam", "Window", "Door", "Object", "Lamp", "Slab", "Roof", "Mesh", "Zone", "Shell",
@@ -193,6 +193,21 @@ def read_site(ac):
     return out
 
 
+def read_part_marks(ac):
+    """Where the plain texts RELEVEU and PROPUNERE stand on the plan. No other text is stored."""
+    out = []
+    try:
+        for part in batches(ac.tapir("GetElementsByType", {"elementType": "Text"}).get("elements", [])):
+            for x in ac.tapir("GetDetailsOfElements", {"elements": part})["detailsOfElements"]:
+                d = x.get("details") or {}
+                word = (d.get("text") or "").strip().upper()
+                if word in ("RELEVEU", "PROPUNERE"):
+                    out.append({"part": word, "x": d["position"]["x"], "y": d["position"]["y"]})
+    except (ReadError, KeyError):
+        pass
+    return out
+
+
 def collect(ac):
     info = ac.tapir("GetProjectInfo")
     path = info.get("projectLocation") or ""
@@ -229,6 +244,11 @@ def collect(ac):
         rows = [x for x in snap["elements"] if x["type"] == t]
         for x, v in zip(rows, read_values(ac, [{"elementId": {"guid": x["guid"]}} for x in rows], ids)):
             x["props"] = v
+    try:
+        snap["materials"] = {a["attributeId"]["guid"]: a["name"] for a in ac.tapir("GetAttributesByType", {"attributeType": "BuildingMaterial"})["attributes"]}
+    except (ReadError, KeyError):
+        snap["materials"] = None
+    snap["part_marks"] = read_part_marks(ac)
     snap["layouts"], snap["drawings"], snap["views"] = read_layouts(ac)
     snap.update(read_site(ac))
     return snap
@@ -278,6 +298,7 @@ def wall_length(d):
 
 class Model:
     def __init__(self, snap, limits, split_y=None, parts=("felmérés", "javaslat"), split_x=None):
+        # parts[0] is the lower or left side
         self.s, self.limits, self.parts = snap, limits, parts
         self.axis, self.split = ("x", split_x) if split_x is not None else ("y", split_y)
         self.ok = [x for x in snap["elements"] if "error" not in x]
@@ -544,6 +565,93 @@ def r_duplicate(m):
     return res(sum(map(len, g.values())), [" = ".join(m.tag(x) for x in v) for v in dup], "azonos típus, hely és méret, födémnél és tetőnél 1 cm tűréssel", "Dupla mennyiség.")
 
 
+def wall_box(x):
+    return box([x["details"]["begCoordinate"], x["details"]["endCoordinate"]])
+
+
+def buildings(m, gap=4, least=10):
+    """Groups of walls that stand at least `gap` metres apart; small groups (fences, stray walls) are left out."""
+    walls = m.of("Wall")
+    boxes, group = [wall_box(x) for x in walls], list(range(len(walls)))
+
+    def root(i):
+        while group[i] != i:
+            i = group[i]
+        return i
+    for i, a in enumerate(boxes):
+        for j, b in enumerate(boxes[:i]):
+            if a[0] - gap <= b[2] and b[0] - gap <= a[2] and a[1] - gap <= b[3] and b[1] - gap <= a[3]:
+                group[root(i)] = root(j)
+    out = collections.defaultdict(list)
+    for i, x in enumerate(walls):
+        out[root(i)].append(x)
+    return [g for g in out.values() if len(g) >= least]
+
+
+def group_box(g):
+    b = [wall_box(x) for x in g]
+    return min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)
+
+
+def copy_pairs(m):
+    """Pairs of buildings where one is a moved copy of the other (survey and proposal): [(i, j, dx, dy, same walls)]."""
+    g, out = buildings(m), []
+    start = lambda x: (x["details"]["begCoordinate"]["x"], x["details"]["begCoordinate"]["y"], round(wall_length(x["details"]), 2), x["floor"])
+    for i in range(len(g)):
+        for j in range(i + 1, len(g)):
+            c = collections.Counter((round(b[0] - a[0], 1), round(b[1] - a[1], 1)) for a in map(start, g[i]) for b in map(start, g[j]) if a[2:] == b[2:])
+            if c and c.most_common(1)[0][1] >= .3 * min(len(g[i]), len(g[j])):
+                (dx, dy), n = c.most_common(1)[0]
+                out.append((i, j, dx, dy, n))
+    return g, out
+
+
+def split_hint(m):
+    """The --split option that separates the survey from the proposal, or None."""
+    g, pairs = copy_pairs(m)
+    if not pairs or m.split is not None:
+        return None
+    i, j, dx, dy, _ = max(pairs, key=lambda q: q[4])
+    k = 0 if abs(dx) > abs(dy) else 1
+    a, b = sorted((group_box(g[i]), group_box(g[j])), key=lambda q: q[k])
+    if a[k + 2] >= b[k]:
+        return None
+    at = round((a[k + 2] + b[k]) / 2)
+    score = {True: 0, False: 0}  # texts that say survey, minus texts that say proposal, on each side
+    for q in m.s.get("part_marks") or []:
+        score[q["xy"[k]] < at] += 1 if q["part"] == "RELEVEU" else -1
+    note = " (the texts on the plan do not say which side is the survey: look)" if score[True] == score[False] else ""
+    return f"--split-{'xy'[k]}={at}" + (" --swap" if score[True] < score[False] else "") + note
+
+
+@rule("M19", "model", "Külön álló épület, amelynek nincs párja a másik modellrészben")
+def r_stray_building(m):
+    g, pairs = copy_pairs(m)
+    if not pairs:  # one model only: nothing to compare with
+        return res(len(g), [], "falcsoportok, legalább 4 m távolság és 10 fal", why="" if g else "Nincs elég fal.")
+    paired, hits = {i for q in pairs for i in q[:2]}, []
+    for i, w in enumerate(g):
+        if i in paired:
+            continue
+        b = group_box(w)
+        rooms = [z["details"].get("name", "") for z in m.of("Zone") if b[0] <= z["details"]["stampPosition"]["x"] <= b[2] and b[1] <= z["details"]["stampPosition"]["y"] <= b[3]]
+        hits.append(f"{len(w)} fal, {len(rooms)} helyiség ({', '.join(list(dict.fromkeys(rooms))[:4]) or 'név nélkül'}), x {b[0]:.0f}..{b[2]:.0f}, y {b[1]:.0f}..{b[3]:.0f}")
+    return res(len(g), hits, "falcsoportok, legalább 4 m távolság és 10 fal; a pár az eltolt másolat",
+               "Új melléképületnél rendben van. Ha korábbi projekt maradéka, belekerül a mennyiségbe, az IFC-be és a homlokzatok hátterébe.", severity="ask")
+
+
+@rule("M20", "model", "Fal vagy födém levegő anyagból")
+def r_air(m):
+    names = m.s.get("materials")
+    pool = [x for x in m.of("Wall", "Slab") if (x["details"].get("buildingMaterialId") or {}).get("guid")]
+    if not names:
+        return res(len(pool), [], "építőanyag neve", status="unverified" if pool else None, why="Az anyagok neve nem olvasható, vagy régi a pillanatkép.")
+    c = collections.Counter((x["type"], names.get(x["details"]["buildingMaterialId"]["guid"], "")) for x in pool)
+    return res(len(pool), [f"{n} {'fal' if t == 'Wall' else 'födém'} anyaga „{k}”" for (t, k), n in c.most_common() if plain(k).startswith("air")],
+               "egyrétegű falak és födémek építőanyaga; réteges szerkezet nélkül",
+               "A rajzon jó lehet a kitöltés, de a mennyiség levegőt mutat, és egyes IFC-fordítók kihagyják a falat.", severity="ask")
+
+
 # ---------------------------------------------------------------- drawing set rules
 GROUPS = [{"nord", "sud", "est", "vest"}, {"demisol", "subsol", "parter", "etaj", "mansarda", "invelitor"},
           {"aa", "bb", "cc", "dd", "ee"}]
@@ -763,7 +871,7 @@ def is_room(z):
 
 
 def proposal(m, zs):
-    return [z for z in zs if m.split is None or m.zone_part(z) == m.parts[1]]
+    return [z for z in zs if m.split is None or m.zone_part(z) == "javaslat"]
 
 
 @rule("N04", "norms", "Kis alapterületű szoba vagy konyha")
@@ -820,6 +928,18 @@ def r_height(m):
 
 
 # ---------------------------------------------------------------- running and reporting
+def without(snap, area):
+    """The snapshot without the elements inside area (x0, y0, x1, y1). Openings follow their wall."""
+    def spot(x):
+        d = x.get("details", {})
+        p = d.get("begCoordinate") or d.get("stampPosition") or d.get("origin") or next(
+            (d[k][0] for k in ("polygonOutline", "baseLinePoints", "referenceLine") if isinstance(d.get(k), list) and d[k]), None)
+        return p if isinstance(p, dict) and "x" in p else None
+    gone = {x["guid"] for x in snap["elements"] if (q := spot(x)) and area[0] <= q["x"] <= area[2] and area[1] <= q["y"] <= area[3]}
+    owner = lambda x: ((x.get("details") or {}).get("ownerElementId") or {}).get("guid")
+    return {**snap, "elements": [x for x in snap["elements"] if x["guid"] not in gone and owner(x) not in gone]}
+
+
 def check(snap, limits, split_y=None, parts=("felmérés", "javaslat"), split_x=None):
     m, out = Model(snap, limits, split_y, parts, split_x), []
     for rid, group, title, f in RULES:
@@ -881,6 +1001,8 @@ def main(argv=None):
     side = p.add_mutually_exclusive_group()
     side.add_argument("--split-y", type=float, help="survey model lies below this y, proposal above it")
     side.add_argument("--split-x", type=float, help="survey model lies left of this x, proposal right of it")
+    p.add_argument("--swap", action="store_true", help="with --split-x or --split-y: the survey is on the other side (above, or right)")
+    p.add_argument("--without", help="leave out a leftover building: x0,y0,x1,y1 in metres (write it as --without=-5,0,20,9)")
     p.add_argument("--limits", default=os.path.join(HERE, "limits.json"))
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # a Windows console may not print Hungarian letters
@@ -896,11 +1018,18 @@ def main(argv=None):
         json.dump(snap, open(path, "w", encoding="utf8"), ensure_ascii=False)
     if a.mode != "collect":
         snap, limits = json.load(open(path, encoding="utf8")), json.load(open(a.limits, encoding="utf8"))
-        results = check(snap, limits, a.split_y, split_x=a.split_x)
+        if a.without:
+            before = len(snap["elements"])
+            snap = without(snap, [float(v) for v in a.without.split(",")])
+            print(f"left out: {before - len(snap['elements'])} elements in {a.without}")
+        results = check(snap, limits, a.split_y, ("javaslat", "felmérés") if a.swap else ("felmérés", "javaslat"), a.split_x)
         json.dump(results, open(os.path.join(a.out, "findings.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
         open(os.path.join(a.out, "report.md"), "w", encoding="utf8").write(report(snap, results, limits))
         for r in results:
             print(f"{r['rule']} {r['status']:16} {len(r['hits']):3}/{r['checked']:<4} {r['title']}")
+        hint = split_hint(Model(snap, limits, a.split_y, split_x=a.split_x))
+        if hint:
+            print(f"hint: the file holds a survey and a moved copy of it. Run again with {hint}")
         print("report:", os.path.join(a.out, "report.md"))
 
 

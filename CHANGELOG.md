@@ -2,6 +2,16 @@
 
 This repository has its own version numbers.
 
+## 0.11.0 (2026-12-28)
+
+Two more Archicad files of finished projects read, so four files are known now. Not reviewed by the architect yet.
+
+- `mikado-model-check` v0.7.0, 38 rules. New: M19 a separate building with no pair (found a complete house left over from the file of an earlier project), M20 walls and slabs of an air material.
+- New options: `--swap` (the survey is on the other side) and `--without` (leave out a leftover building). A run without a split now prints the option that fits, from the moved copy and from the texts RELEVEU and PROPUNERE.
+- `folder-template.md`: how a new project starts from an old file, what the materials really mean, hand-drawn zones, survey storey. Two more proposals for the template.
+- `drawing-components.md`: attic and roof-window notes, the usual stair of the office, section letters that stayed from the copy.
+- Lesson: the elements of the floor plan cannot be read completely while a sheet is in front. The sections see most of them, not all.
+
 ## 0.10.0 (2026-12-27)
 
 Second reading of the same projects, plus tables, details, cover sheets, drawing lists and six older memorii. Not reviewed by the architect yet.

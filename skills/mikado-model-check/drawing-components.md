@@ -25,9 +25,12 @@ Read from the exported sheets of four house renovations by the same office (thre
 | Furniture and sanitary fittings | partly | always |
 | Existing / new wall told apart, insulation shown | - | always |
 | Attic: lines at h = 1.80 m and 1.90 m, „gol peste …" | where present | where present |
+| Notes by hand: stove, technical room (CT), step or ramp with its height, void over the living room | where present | where present |
+| Attic: height of the low wall („hperete") and clear height under the slope („hinterior") at the wall | where present | where present |
+| Roof window: code, size, parapet (hp) beside it | - | where present |
 | Slope arrows on terrace, ramp and wet floor | where present | where present |
 
-Check: room names fit the furniture; the sum of areas fits the memoriu; the section marks point the same way as the section titles. In one set AA and BB were swapped in both parts.
+Check: room names fit the furniture; the sum of areas fits the memoriu; the section marks point the same way as the section titles. In two sets the section behind the proposal sheet „AA" carries the marks „BB, CC": the letters were never renamed after the copy.
 
 ## Roof plan
 
@@ -63,7 +66,7 @@ Compare the tables with the plans, code by code. In one running project the entr
 
 A detail is often taken over from an earlier project. That is fine when the build-up is the same. Before you accept it, compare **with this project**: wall and insulation thickness, floor heating yes or no, room name, plinth finish, ground level, foundation depth.
 
-- **Stair, 1:20:** plan, section, railing view, materials, number of steps, riser, tread, 2h + l. Compare with the N rules.
+- **Stair, 1:20:** plan, section, railing view, materials, number of steps, riser, tread, 2h + l. Compare with the N rules. The usual stair of the office is 16 steps of 17 x 27 cm, 0.80 to 0.90 m wide: 2h + l = 61 cm, just under the 62 to 64 cm of NP 063. It returns in every project, so ask once if it is a decision.
 - **Plinth, 1:20:** wall, plinth and pavement layers, damp proofing, drain, foundation depth.
 - **Roof window, 1:10 and 1:20:** view, both sections, labelled membranes.
 - **Pergola, terrace roof:** plan, section, part sizes, joints.

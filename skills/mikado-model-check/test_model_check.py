@@ -19,7 +19,7 @@ def el(t, guid, cls, **d):
 
 def wall(g, a, b):
     return {**el("Wall", g, "Wall", begCoordinate={"x": a[0], "y": a[1]}, endCoordinate={"x": b[0], "y": b[1]}, arcAngle=0, height=2.8, zCoordinate=0,
-                 begThickness=.3), "props": dict(WPROPS)}
+                 begThickness=.3, buildingMaterialId={"guid": "BM1"}), "props": dict(WPROPS)}
 
 
 def zone(g, no, name, poly, area):
@@ -50,7 +50,7 @@ def clean():
                          opening("Window", "WIN1", "Window", 2, 1.2), opening("Door", "DOOR1", "Door", 6, .9), slab("S1", 0), slab("S2", 2.85),
                          zone("Z1", "01", "Cameră", rect(0, 0, 4, 5), 20), zone("Z2", "02", "Bucătărie", rect(4, 0, 8, 5), 20),
                          el("Stair", "ST1", "Stair", stepNum=16, riserHeight=.175, treadDepth=.28, flightWidth=1.0, totalHeight=2.8, zCoordinate=0)],
-            "layouts": layouts, "views": views, "project_info": {k: True for k in c.INFO_FIELDS},
+            "materials": {"BM1": "Brick - Structural", "BM2": "Air Space"}, "layouts": layouts, "views": views, "project_info": {k: True for k in c.INFO_FIELDS},
             "geo": {"latitude": 45.0, "longitude": 25.0, "altitude": 500, "elevation": 500, "crs": "Stereo 70"},
             "drawings": [{"layout": l["number"], "manual": False, "link": "InternalView", "view": "V" + l["number"]} for l in layouts]}
 
@@ -80,6 +80,15 @@ def add(x):
     return lambda s: s["elements"].append(x)
 
 
+def house(tag, dx, dy, n=12, step=2.0):
+    """A row of n rooms' cross walls, all of different length, so that a moved copy can be recognised."""
+    return [wall(f"{tag}{i}", (dx + i * step, dy), (dx + i * step, dy + 3 + i * .1)) for i in range(n)]
+
+
+def three_buildings(s):
+    s["elements"] += house("SV", 100, 0) + house("PR", 100, 40) + house("OLD", 200, 0, step=1.7)
+
+
 MUTANTS = {
     "M01": f("S1", id=" "), "M02": f("WIN1", **{"class": ""}), "M03": f("DOOR1", **{"class": "Gate"}),
     "M04": p("W1", position="Undefined"), "M05": p("W1", structural="Undefined"), "M06": p("W1", fire="<Undefined>"),
@@ -95,6 +104,7 @@ MUTANTS = {
     "S09": lambda s: s["views"].append({"guid": "VS", "type": "SectionItem", "name": "SECȚIUNE CC", "source": "SECȚIUNE CC", "source_guid": "PS", "part": "PROPUNERE"}),
     "S10": lambda s: s["layouts"].pop(10), "S11": lambda s: s["layouts"][11].update(name="PLAN SE SITUAȚIE"),
     "S12": lambda s: s["project_info"].update(PROJECTNUMBER=False), "S13": lambda s: s["geo"].update(altitude=0, elevation=0),
+    "M19": three_buildings, "M20": d("W1", buildingMaterialId={"guid": "BM2"}),
     "N01": d("ST1", flightWidth=.8), "N02": d("ST1", riserHeight=.207, treadDepth=.22), "N03": d("ST1", treadDepth=.33),
     "N04": p("Z1", calculated="3,90", measured="3,90"), "N05": d("S2", zCoordinate=2.5),
 }
@@ -103,6 +113,7 @@ MUTANTS = {
 class Tests(unittest.TestCase):
     def test_clean_model_is_silent(self):
         r = run(clean())
+        self.assertEqual(r.pop("M19")["status"], "nothing_to_check")  # one small house: no second building to compare
         self.assertEqual({k: (v["status"], v["hits"], v["why"]) for k, v in r.items() if v["status"] != "clear"}, {})
 
     def test_every_rule_has_a_mutant(self):
@@ -159,6 +170,34 @@ class Tests(unittest.TestCase):
         self.assertRaises(PermissionError, ac.api, "GetPropertyValuesOfElements", {})
         self.assertTrue(all(n.startswith("Get") for n in c.TAPIR_READ | c.API_READ))
 
+    def test_survey_and_proposal_pair(self):
+        s = clean()
+        s["elements"] += house("SV", 100, 0) + house("PR", 100, 40)
+        self.assertEqual(run(s)["M19"]["hits"], [])
+        self.assertTrue(c.split_hint(c.Model(s, LIMITS)).startswith("--split-y=22 (the texts"))
+        s["part_marks"] = [{"part": "RELEVEU", "x": 100, "y": -5}, {"part": "PROPUNERE", "x": 100, "y": 50}, {"part": "PROPUNERE", "x": 210, "y": 9}]
+        self.assertEqual(c.split_hint(c.Model(s, LIMITS)), "--split-y=22")
+        for q in s["part_marks"]:
+            q["part"] = {"RELEVEU": "PROPUNERE", "PROPUNERE": "RELEVEU"}[q["part"]]
+        self.assertEqual(c.split_hint(c.Model(s, LIMITS)), "--split-y=22 --swap")
+        self.assertIsNone(c.split_hint(c.Model(s, LIMITS, split_y=22)))
+        self.assertIsNone(c.split_hint(c.Model(clean(), LIMITS)))
+
+    def test_leftover_building_is_left_out(self):
+        s = clean()
+        three_buildings(s)
+        s["elements"].append({**opening("Window", "OLDWIN", "Window", 1, .5), "details": {"ownerElementId": {"guid": "OLD3"}}})
+        t = c.without(s, [190, -5, 260, 20])
+        self.assertEqual(len(s["elements"]) - len(t["elements"]), 13)
+        self.assertEqual(run(t)["M19"]["hits"], [])
+
+    def test_material_names_missing_is_unverified(self):
+        s = clean()
+        get(s, "W1")["details"]["buildingMaterialId"] = {"guid": "BM1"}
+        self.assertEqual(run(s)["M20"]["status"], "clear")
+        del s["materials"]
+        self.assertEqual(run(s)["M20"]["status"], "unverified")
+
     def test_original_project_is_refused(self):
         class Fake:
             def tapir(self, name, params=None):
@@ -197,6 +236,21 @@ class Tests(unittest.TestCase):
         MUTANTS["N04"](s)  # small room, but it is in the survey
         self.assertEqual(run(s, split_x=0)["N04"]["hits"], [])
         self.assertEqual(len(run(s)["N04"]["hits"]), 1)
+
+    def test_swapped_sides(self):
+        s = clean()
+        get(s, "Z1")["details"]["stampPosition"] = {"x": 9, "y": 1}
+        MUTANTS["N04"](s)  # small room in the survey, which is on the right here
+        self.assertEqual(len(run(s, split_x=8)["N04"]["hits"]), 1)
+        self.assertEqual(run(s, split_x=8, parts=("javaslat", "felmérés"))["N04"]["hits"], [])
+
+    def test_only_part_marks_are_stored(self):
+        class Fake:
+            def tapir(self, name, params=None):
+                if name == "GetElementsByType":
+                    return {"elements": [1, 2]}
+                return {"detailsOfElements": [{"details": {"text": t, "position": {"x": 1, "y": 2}}} for t in ("private note", " Releveu ")]}
+        self.assertEqual(c.read_part_marks(Fake()), [{"part": "RELEVEU", "x": 1, "y": 2}])
 
     def test_project_info_text_is_not_stored(self):
         class Fake:
