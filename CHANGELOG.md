@@ -13,6 +13,17 @@ The dashboard becomes a tool for daily work, not only a board. Not reviewed by t
 - A copy of the data every day. A second double click opens the page that already runs.
 - Changed data: `log` replaces `sent`, and every deadline has an `id`. The check names the files that must change.
 
+## 0.13.0 (2026-12-28)
+
+Permit papers, a blind test of the memoriu, and three projects followed from the first request to the application. Not reviewed by the architect yet.
+
+- New `mikado-permit-reader` v0.1.0: reads certificates, approvals, registrations and the permit application form into short records. `prepare_pages.py` makes text and pictures of the pages, `check_record.py` finds expired papers, missing papers, wrong quotes and private data.
+- `timeline.md` in the same skill: the order of the steps, measured waiting times, what must be read again when the design changes, and the usual mistakes on the application form.
+- `mikado-memoriu` v0.4.0: what the blind drafts missed although the papers had it, seven questions for the architect at the start, five new points in the check list.
+- Tried on 79 papers of eight projects: 265 of 269 printed values found in a second reading, 90% of the wrong digits put in on purpose were caught.
+- Lesson: the longest wait was never at the authority. It was before the registration, before the contract, or after the last approval.
+- Lesson: about one tenth of a finished memoriu is in no paper. It is the architect's reasons and the client's wishes, so it must be asked.
+
 ## 0.12.0 (2026-12-28)
 
 First program that is not a skill. Not reviewed by the architect yet.

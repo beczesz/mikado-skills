@@ -7,6 +7,7 @@ Ezek a skillek vannak itt:
 - **mikado-area-calc**: kiszámolja a beépített, a szint- és a hasznos területeket a memoriuhoz. Lásd az 5. pontot.
 - **mikado-render**: fotószerű külső látványképet készít a modellből. Lásd a 6. pontot.
 - **mikado-sketch-to-plan**: a kézi felmérési skiccből méretarányos alaprajzot rajzol, és megnézi, kijönnek-e a méretek. Lásd a 7. pontot.
+- **mikado-permit-reader**: elolvassa a hatósági iratokat, a szkennelteket is, és összeveti őket. Lásd a 9. pontot.
 
 ## 1. Ami kell hozzá
 
@@ -128,6 +129,18 @@ Megnyílik a <http://localhost:4321> oldal. A mintában tett módosítások a pr
 Ezután `npm start`, vagy Macen dupla kattintás a `start.command` fájlra. Az oldalon tett módosítás rögtön a mappába kerül, és ha a Claude ír a mappába, az oldal magától frissül. Az oldal csak ezen a gépen nyílik meg, telefonról nem.
 
 **Mit tudsz rajta:** új projektet, teendőt, iratot és határidőt felvenni, átírni és törölni; a naplóba beírni, mi ment ki és mi jött be; egy helyen látni minden avizt, és hogy hány napja vártok rá. Ami szaggatott keretben van, azt a Claude csak feltételezi: egy kattintással megerősítheted. A program naponta másolatot tesz az adatokról az adatmappa `backups` részébe.
+
+## 9. Hatósági iratok olvasása (mikado-permit-reader)
+
+Claude Code és Python kell hozzá az 1. pont szerint, és a Poppler (Macen: `brew install poppler`). Szkennelt irathoz a Tesseract is (`brew install tesseract tesseract-lang`). Archicad nem kell.
+
+**Telepítés:** nyiss egy helyi munkamenetet a Claude Code-ban, és írd be ezt:
+
+> Telepítsd a https://github.com/beczesz/mikado-skills repóból a mikado-permit-reader skillt a saját skillmappámba (~/.claude/skills), és futtasd le a tesztjeit.
+
+**Használat:** add meg a projekt irat-mappáját, és írd be: „Nézd át az avizeket, és mondd meg, mi hiányzik vagy mi járt le.” Az engedélykérelem űrlapját is add mellé beadás előtt: a program jelzi, ha más OAR-szám, projektszám vagy házszám áll rajta, mint az iratokon.
+
+A személyi igazolványok mappáját ne add meg. Az eredmény ügyféladat, ezért a projekt mellett maradjon.
 
 ## Jó tudni
 

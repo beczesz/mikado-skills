@@ -7,7 +7,7 @@ description: "Román nyelvű memoriu de arhitectură írása vagy frissítése a
 
 Román nyelvű építészeti memoriut ír a tervlapokból és a projektadatokból. Tervezetet készít: a tartalmáért az építész és a szakági tervezők felelnek.
 
-Állapot: v0.3.0. Egy projekten készült, és összevetettük az iroda négy memoriujával (2026) és hat archív memoriuval (2019-2023). Az építész még nem nézte át.
+Állapot: v0.4.0. Egy projekten készült, és összevetettük az iroda négy memoriujával (2026) és hat archív memoriuval (2019-2023). Két lezárt projekten vakpróba is volt: a tervezet az iratokban meglévő adatok 78, illetve 73%-át hozta ugyanúgy, mint a kész memoriu. A két tervezet 296 számából egy sem volt kitalált. Az építész még nem nézte át.
 
 ## Alapszabályok
 
@@ -33,6 +33,28 @@ Hol keresd: a projektmappa `CU`, `CF`, `GEO`, `TOPO`, `AVIZE`, `DOKUMENTUMOK` é
 **Adatok rangsora, ha két irat mást mond:** telekadat a CF-ből, szabályozás a CU-ból, talaj a geotechnikai tanulmányból, méret és anyag a legfrissebb tervlapról. A tema és a régi memoriu csak utánuk jön. Az eltérést mindig vedd fel a kérdéslistára.
 
 Olvasd el minden lap szövegét, és a fontos lapokat képként is nézd meg: a bútorozás például elárulhat egy rossz helyiségnevet. Hiányzó irat miatt ne állj meg, jelöld és haladj tovább.
+
+**Ami a vakpróbán kimaradt, pedig megvolt a forrásokban.** Ezeket külön keresd meg:
+
+- a PUG száma és a jóváhagyó HCL: a CU első oldalán
+- a telek szélessége és mélysége, a szomszéd épületek, melyik oldalon van út: helyszínrajz, felmérés
+- a beépített terület épületenként összeadva. A helyszínrajz összesítőjéből kimaradhat egy melléképület
+- a lakóterület (suprafața locuibilă): a helyiséglistából
+- a meglévő épületnél a korábbi átalakítások és a meglévő hőszigetelés: expertiză
+- ami megmarad: fák, párkány, régi részletek
+- a megrendelő kívánságai (fűtés, napelem, anyagok, bejárat): az aláírt témában
+- a ház és a telek szöveges leírása: a környezetvédelmi értesítésben (notificare), ha van. Ez korábbi állapot lehet
+- a legfrissebb helyszínrajz: a beadási mappában is nézd meg, és a lap dátuma döntsön
+
+**Ami egyik iratban sincs, azt kérdezd meg az építésztől**, egyben, a munka elején:
+
+1. Mi a fő gondolat, miért oda és úgy került a ház?
+2. Mit kért kifejezetten a megrendelő, és mit nem enged megváltoztatni?
+3. Mi az épület története, miért kell az átalakítás?
+4. Mi a fűtés, és lesz-e napelem? Ugyanaz van-e a témában, a környezetvédelmi értesítésben és a gépész tervében? Volt, ahol három irat két választ adott.
+5. Honnan jön az anyag, van-e saját fa, bontott anyag?
+6. Mi lesz az esővízzel, mekkora a burkolt felület?
+7. Hány hónap a kivitelezés, milyen szakaszokban?
 
 ## 2. Melyik tartalom kell
 
@@ -175,6 +197,11 @@ A végén hely, dátum és aláírás, üresen.
 - [ ] Az Amplasament a telek címe, nem a megrendelő lakcíme.
 - [ ] A CU minden feltételére van válasz.
 - [ ] A mértékegységek jók.
+- [ ] A meglévő és a javasolt oszlop nincs felcserélve, és a maximum POT és CUT a saját sorában áll.
+- [ ] A fűtés, a melegvíz és a napelem ugyanaz, mint a gépész és a villanyos tervében. A szigetelés anyaga ugyanaz, mint a statikus memoriujában.
+- [ ] A memoriu nem régebbi a lapoknál. Ha a ház arrébb került, a távolságok és a magasságok is változtak.
+- [ ] Az építés kezdetét annak a hivatalnak jelentik be, amelyik az engedélyt adja.
+- [ ] Hibát vagy eltérést leíró mondat csak az építész döntésére kerül ki a szövegből.
 - [ ] ș és ț betűk, nem ş és ţ.
 - [ ] Nincs benne más megrendelő adata.
 
